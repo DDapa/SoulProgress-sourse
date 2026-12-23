@@ -13,6 +13,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.util.Mth;
+import com.mojang.math.Vector3f;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -89,8 +90,9 @@ public final class SoulHudOverlay {
         model.head.zRot = 0.0F;
 
         guiPose.pushPose();
-        guiPose.translate(centerX, centerY - 10.5D, 120.0D);
-        guiPose.scale(4.0F, -4.0F, 4.0F);
+        guiPose.translate(centerX, centerY - 20.0D, 120.0D);
+        guiPose.mulPose(Vector3f.YP.rotationDegrees(180.0F));
+        guiPose.scale(5.0F, -5.0F, 5.0F);
         RenderSystem.setShaderTexture(0, player.getSkinTextureLocation());
         VertexConsumer vertices = mc.renderBuffers().bufferSource()
                 .getBuffer(RenderType.entityCutoutNoCull(player.getSkinTextureLocation()));
