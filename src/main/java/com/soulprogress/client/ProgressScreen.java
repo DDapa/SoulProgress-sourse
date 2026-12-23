@@ -13,6 +13,7 @@ import net.minecraft.network.chat.TextComponent;
 public class ProgressScreen extends Screen {
     private static final int PANEL_WIDTH = 440;
     private static final int PANEL_HEIGHT = 270;
+    private final int[] pending = new int[4];
 
     public ProgressScreen() {
         super(new TextComponent("Характеристики персонажа"));
@@ -23,21 +24,27 @@ public class ProgressScreen extends Screen {
         int left = (this.width - PANEL_WIDTH) / 2;
         int top = (this.height - PANEL_HEIGHT) / 2;
         NetworkHandler.CHANNEL.sendToServer(new RequestProgressPacket());
-
-        addAttributeButton(left, top, 0);
-        addAttributeButton(left, top, 1);
-        addAttributeButton(left, top, 2);
-        addAttributeButton(left, top, 3);
-
-        addRenderableWidget(new Button(left + 180, top + 240, 80, 20,
-                new TextComponent("Закрыть"), button -> onClose()));
+        for (int id = 0; id < 4; id++) addAttributeButton(left, top, id);
+        addRenderableWidget(new Button(left + 408, top + 8, 20, 20,
+                new TextComponent("X"), button -> onClose()));
+        addRenderableWidget(new Button(left + 170, top + 241, 100, 20,
+                new TextComponent("Подтвердить"), button -> {
+                    for (int id = 0; id < pending.length; id++) {
+                        for (int i = 0; i < pending[id]; i++) {
+                            NetworkHandler.CHANNEL.sendToServer(new AllocateAttributePacket(id));
+                        }
+                        pending[id] = 0;
+                    }
+                    NetworkHandler.CHANNEL.sendToServer(new RequestProgressPacket());
+                }));
     }
 
     private void addAttributeButton(int left, int top, int id) {
-        int y = top + 91 + id * 42;
-        addRenderableWidget(new Button(left + 378, y, 42, 20,
-                new TextComponent("+1"), button ->
-                        NetworkHandler.CHANNEL.sendToServer(new AllocateAttributePacket(id))));
+        int y = top + 75 + id * 43;
+        addRenderableWidget(new Button(left + 390, y, 28, 25, new TextComponent("+"), button -> {
+            int used = pending[0] + pending[1] + pending[2] + pending[3];
+            if (used < ClientProgressCache.points) pending[id]++;
+        }));
     }
 
     @Override
@@ -46,69 +53,52 @@ public class ProgressScreen extends Screen {
         int left = (this.width - PANEL_WIDTH) / 2;
         int top = (this.height - PANEL_HEIGHT) / 2;
 
-        // Main frame and header.
-        GuiComponent.fill(pose, left, top, left + PANEL_WIDTH, top + PANEL_HEIGHT, 0xF0101420);
-        GuiComponent.fill(pose, left + 1, top + 1, left + PANEL_WIDTH - 1, top + 2, 0xFFD8B66A);
-        GuiComponent.fill(pose, left + 1, top + 1, left + 2, top + PANEL_HEIGHT - 1, 0xFF8F7040);
-        GuiComponent.fill(pose, left + PANEL_WIDTH - 2, top + 1, left + PANEL_WIDTH - 1,
-                top + PANEL_HEIGHT - 1, 0xFF8F7040);
-        GuiComponent.fill(pose, left + 1, top + PANEL_HEIGHT - 2, left + PANEL_WIDTH - 1,
-                top + PANEL_HEIGHT - 1, 0xFF8F7040);
-        GuiComponent.fill(pose, left + 10, top + 9, left + PANEL_WIDTH - 10, top + 35, 0xFF252D3D);
-        drawCenteredString(pose, this.font, this.title, this.width / 2, top + 18, 0xFFFFE3A0);
+        GuiComponent.fill(pose, 0, 0, this.width, this.height, 0x66070D18);
+        GuiComponent.fill(pose, left - 3, top - 3, left + PANEL_WIDTH + 3, top + PANEL_HEIGHT + 3, 0xFF60451F);
+        GuiComponent.fill(pose, left - 1, top - 1, left + PANEL_WIDTH + 1, top + PANEL_HEIGHT + 1, 0xFFE0B85F);
+        GuiComponent.fill(pose, left, top, left + PANEL_WIDTH, top + PANEL_HEIGHT, 0xF00D1421);
+        GuiComponent.fill(pose, left + 2, top + 2, left + PANEL_WIDTH - 2, top + PANEL_HEIGHT - 2, 0xF019202D);
+        GuiComponent.fill(pose, left + 10, top + 8, left + PANEL_WIDTH - 10, top + 39, 0xFF222A3A);
+        GuiComponent.fill(pose, left + 10, top + 8, left + PANEL_WIDTH - 10, top + 9, 0xFFFFD477);
+        drawCenteredString(pose, this.font, "✦ ХАРАКТЕРИСТИКИ ✦", this.width / 2, top + 19, 0xFFFFE2A0);
 
-        // Hero summary card.
         int cardLeft = left + 12;
-        int cardTop = top + 45;
-        GuiComponent.fill(pose, cardLeft, cardTop, cardLeft + 122, top + 226, 0xFF1C2432);
-        GuiComponent.fill(pose, cardLeft, cardTop, cardLeft + 122, cardTop + 1, 0xFF8F7040);
-        drawCenteredString(pose, this.font, "ПЕРСОНАЖ", cardLeft + 61, cardTop + 10, 0xFFD9BD7C);
-        drawCenteredString(pose, this.font, "Уровень " + ClientProgressCache.level,
-                cardLeft + 61, cardTop + 34, 0xFFFFFFFF);
+        int cardTop = top + 48;
+        GuiComponent.fill(pose, cardLeft, cardTop, cardLeft + 116, top + 231, 0xFF202A3A);
+        GuiComponent.fill(pose, cardLeft, cardTop, cardLeft + 116, cardTop + 2, 0xFFD4A94F);
+        drawCenteredString(pose, this.font, "ГЕРОЙ", cardLeft + 58, cardTop + 10, 0xFFFFD477);
+        drawCenteredString(pose, this.font, "Уровень", cardLeft + 58, cardTop + 31, 0xFFBFCADD);
+        drawCenteredString(pose, this.font, String.valueOf(ClientProgressCache.level), cardLeft + 58, cardTop + 44, 0xFFFFE6B0);
+        GuiComponent.fill(pose, cardLeft + 9, cardTop + 66, cardLeft + 107, cardTop + 67, 0xFF75603D);
+        drawCenteredString(pose, this.font, "SOUL XP", cardLeft + 58, cardTop + 77, 0xFFD7C7E9);
+        drawCenteredString(pose, this.font, ClientProgressCache.xp + " / " + ClientProgressCache.requiredXp, cardLeft + 58, cardTop + 91, 0xFFFFFFFF);
+        drawBar(pose, cardLeft + 9, cardTop + 108, 98, 7, ClientProgressCache.xp, ClientProgressCache.requiredXp, 0xFF9A64D5);
+        drawCenteredString(pose, this.font, "СВОБОДНЫЕ ОЧКИ", cardLeft + 58, cardTop + 132, 0xFFBFCADD);
+        int remaining = Math.max(0, ClientProgressCache.points - pending[0] - pending[1] - pending[2] - pending[3]);
+        drawCenteredString(pose, this.font, String.valueOf(remaining), cardLeft + 58, cardTop + 150, 0xFFFFD477);
+        drawCenteredString(pose, this.font, "За каждый уровень", cardLeft + 58, cardTop + 177, 0xFF9EABC0);
+        drawCenteredString(pose, this.font, "получай 5 очков", cardLeft + 58, cardTop + 189, 0xFF9EABC0);
 
-        drawString(pose, this.font, "Soul XP", cardLeft + 10, cardTop + 62, 0xFFD6C7E8);
-        drawRightAligned(pose, String.valueOf(ClientProgressCache.xp) + " / "
-                + ClientProgressCache.requiredXp, cardLeft + 112, cardTop + 62, 0xFFBDB4CE);
-        drawBar(pose, cardLeft + 10, cardTop + 76, 102, 7,
-                ClientProgressCache.xp, ClientProgressCache.requiredXp, 0xFF9A64C7);
-        drawString(pose, this.font, "Свободные очки", cardLeft + 10, cardTop + 101, 0xFFBFC9D9);
-        drawCenteredString(pose, this.font, String.valueOf(ClientProgressCache.points),
-                cardLeft + 61, cardTop + 119, 0xFFFFD778);
-        GuiComponent.fill(pose, cardLeft + 10, cardTop + 145, cardLeft + 112, cardTop + 146, 0xFF46536A);
-        drawCenteredString(pose, this.font, "Получай очки", cardLeft + 61, cardTop + 157, 0xFF9EABC0);
-        drawCenteredString(pose, this.font, "за новые уровни", cardLeft + 61, cardTop + 169, 0xFF9EABC0);
-
-        // Attribute list.
-        int statsLeft = left + 145;
-        GuiComponent.fill(pose, statsLeft, cardTop, left + PANEL_WIDTH - 12, top + 226, 0xFF1A202C);
-        drawString(pose, this.font, "ХАРАКТЕРИСТИКИ", statsLeft + 12, cardTop + 10, 0xFFD9BD7C);
-        drawRightAligned(pose, "ЗНАЧЕНИЕ", left + 410, cardTop + 10, 0xFF9EABC0);
-
-        drawAttribute(pose, statsLeft, cardTop, 0, "Сила", ClientProgressCache.strength,
-                "+1% физического урона за очко");
-        drawAttribute(pose, statsLeft, cardTop, 1, "Ловкость", ClientProgressCache.agility,
-                "+0,5% скорости передвижения за очко");
-        drawAttribute(pose, statsLeft, cardTop, 2, "Выносливость", ClientProgressCache.endurance,
-                "+1% максимального здоровья за очко");
-        drawAttribute(pose, statsLeft, cardTop, 3, "Интеллект", ClientProgressCache.intelligence,
-                "Потенциал магических способностей");
-
-        drawCenteredString(pose, this.font, "Наведите на характеристику, чтобы изучить её бонус",
-                this.width / 2, top + 226, 0xFF8997AC);
+        int statsLeft = left + 137;
+        GuiComponent.fill(pose, statsLeft, cardTop, left + PANEL_WIDTH - 12, top + 231, 0xFF171F2C);
+        drawString(pose, this.font, "ТВОИ СПОСОБНОСТИ", statsLeft + 9, cardTop + 8, 0xFFFFD477);
+        drawRightAligned(pose, "УРОВЕНЬ", left + 380, cardTop + 8, 0xFF9EABC0);
+        drawAttribute(pose, statsLeft, cardTop, 0, "Сила", ClientProgressCache.strength + pending[0], "Увеличивает физический урон", "+1% урона за очко", 0xFFB94D43);
+        drawAttribute(pose, statsLeft, cardTop, 1, "Выносливость", ClientProgressCache.endurance + pending[1], "Повышает максимальное здоровье", "+1% здоровья за очко", 0xFF55A65D);
+        drawAttribute(pose, statsLeft, cardTop, 2, "Ловкость", ClientProgressCache.agility + pending[2], "Ускоряет передвижение персонажа", "+0,5% скорости за очко", 0xFF4B91D0);
+        drawAttribute(pose, statsLeft, cardTop, 3, "Интеллект", ClientProgressCache.intelligence + pending[3], "Основа будущих магических умений", "Магические бонусы появятся позже", 0xFF9C65C8);
         super.render(pose, mouseX, mouseY, partialTick);
     }
 
     private void drawAttribute(PoseStack pose, int left, int top, int id, String name,
-                               int value, String description) {
-        int y = top + 34 + id * 42;
-        int rowColor = (id % 2 == 0) ? 0xFF222B3A : 0xFF1E2735;
-        GuiComponent.fill(pose, left + 7, y - 4, left + 270, y + 34, rowColor);
-        drawString(pose, this.font, name, left + 15, y + 1, 0xFFFFFFFF);
-        drawString(pose, this.font, description, left + 15, y + 16, 0xFFADB8C9);
-        drawRightAligned(pose, String.valueOf(value), left + 257, y + 8, 0xFFFFD778);
-        if (id < 3) {
-            GuiComponent.fill(pose, left + 15, y + 36, left + 260, y + 37, 0xFF394457);
-        }
+                               int value, String description, String bonus, int accent) {
+        int y = top + 27 + id * 43;
+        GuiComponent.fill(pose, left + 5, y, left + 278, y + 39, 0xFF242E3E);
+        GuiComponent.fill(pose, left + 5, y, left + 8, y + 39, accent);
+        drawString(pose, this.font, name, left + 14, y + 4, 0xFFFFE4AE);
+        drawString(pose, this.font, description, left + 14, y + 17, 0xFFD0D8E5);
+        drawString(pose, this.font, bonus, left + 14, y + 29, 0xFFB7C4D7);
+        drawRightAligned(pose, String.valueOf(value), left + 270, y + 11, 0xFFFFFFFF);
     }
 
     private void drawBar(PoseStack pose, int x, int y, int width, int height,
@@ -123,6 +113,12 @@ public class ProgressScreen extends Screen {
 
     private void drawRightAligned(PoseStack pose, String text, int right, int y, int color) {
         drawString(pose, this.font, text, right - this.font.width(text), y, color);
+    }
+
+    @Override
+    public void onClose() {
+        for (int i = 0; i < pending.length; i++) pending[i] = 0;
+        super.onClose();
     }
 
     @Override
