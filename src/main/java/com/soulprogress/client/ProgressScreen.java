@@ -104,12 +104,50 @@ public class ProgressScreen extends Screen {
         int y = top + 27 + id * 43;
         GuiComponent.fill(pose, left + 5, y, left + 278, y + 39, 0xFF242E3E);
         GuiComponent.fill(pose, left + 5, y, left + 8, y + 39, accent);
-        drawString(pose, this.font, name, left + 14, y + 4, 0xFFFFE4AE);
-        drawString(pose, this.font, description, left + 14, y + 17, 0xFFD0D8E5);
-        drawString(pose, this.font, bonus, left + 14, y + 29, 0xFFB7C4D7);
+        drawAttributeIcon(pose, left + 14, y + 10, id);
+        drawString(pose, this.font, name, left + 36, y + 4, 0xFFFFE4AE);
+        drawString(pose, this.font, description, left + 36, y + 17, 0xFFD0D8E5);
+        drawString(pose, this.font, bonus, left + 36, y + 29, 0xFFB7C4D7);
         drawRightAligned(pose, String.valueOf(value), left + 270, y + 11, 0xFFFFFFFF);
     }
 
+    // Pixel-art emblems: sword, heart, wings and star.
+    private void drawAttributeIcon(PoseStack pose, int x, int y, int id) {
+        GuiComponent.fill(pose, x - 3, y - 3, x + 17, y + 17, 0xFF111824);
+        GuiComponent.fill(pose, x - 2, y - 2, x + 16, y + 16, 0xFF30394A);
+        if (id == 0) {
+            iconPixel(pose, x + 10, y, x + 14, y + 4, 0xFFFFE8B0);
+            iconPixel(pose, x + 7, y + 4, x + 12, y + 8, 0xFFDCE8F5);
+            iconPixel(pose, x + 4, y + 8, x + 9, y + 12, 0xFFB9C9D8);
+            iconPixel(pose, x + 2, y + 10, x + 6, y + 14, 0xFFFFD477);
+            iconPixel(pose, x + 7, y + 10, x + 14, y + 12, 0xFFFFD477);
+            iconPixel(pose, x + 2, y + 14, x + 5, y + 17, 0xFF8A552D);
+        } else if (id == 1) {
+            iconPixel(pose, x + 1, y + 2, x + 7, y + 7, 0xFFFF7890);
+            iconPixel(pose, x + 9, y + 2, x + 15, y + 7, 0xFFFF7890);
+            iconPixel(pose, x, y + 5, x + 16, y + 11, 0xFFE94D68);
+            iconPixel(pose, x + 3, y + 10, x + 13, y + 14, 0xFFE94D68);
+            iconPixel(pose, x + 6, y + 13, x + 10, y + 16, 0xFFE94D68);
+            iconPixel(pose, x + 3, y + 3, x + 6, y + 5, 0xFFFFC1CB);
+        } else if (id == 2) {
+            iconPixel(pose, x + 7, y + 2, x + 10, y + 15, 0xFFB9E8FF);
+            iconPixel(pose, x + 1, y + 3, x + 7, y + 7, 0xFF70C7FF);
+            iconPixel(pose, x, y + 7, x + 6, y + 11, 0xFF4B91D0);
+            iconPixel(pose, x + 2, y + 11, x + 7, y + 14, 0xFF70C7FF);
+            iconPixel(pose, x + 10, y + 3, x + 16, y + 7, 0xFF70C7FF);
+            iconPixel(pose, x + 11, y + 7, x + 17, y + 11, 0xFF4B91D0);
+            iconPixel(pose, x + 10, y + 11, x + 15, y + 14, 0xFF70C7FF);
+        } else {
+            iconPixel(pose, x + 7, y, x + 11, y + 17, 0xFFE8C5FF);
+            iconPixel(pose, x + 2, y + 6, x + 16, y + 11, 0xFFE8C5FF);
+            iconPixel(pose, x + 4, y + 4, x + 14, y + 13, 0xFFB878F2);
+            iconPixel(pose, x + 7, y + 6, x + 11, y + 10, 0xFFFFFFFF);
+        }
+    }
+
+    private void iconPixel(PoseStack pose, int x1, int y1, int x2, int y2, int color) {
+        GuiComponent.fill(pose, x1, y1, x2, y2, color);
+    }
     private void drawBar(PoseStack pose, int x, int y, int width, int height,
                          int value, int max, int color) {
         GuiComponent.fill(pose, x, y, x + width, y + height, 0xFF090D14);
