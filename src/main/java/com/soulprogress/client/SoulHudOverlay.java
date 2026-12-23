@@ -90,9 +90,9 @@ public final class SoulHudOverlay {
         model.head.zRot = 0.0F;
 
         guiPose.pushPose();
-        guiPose.translate(centerX, centerY - 20.0D, 120.0D);
+        guiPose.translate(centerX, centerY - 120.0D, 120.0D);
         guiPose.mulPose(Vector3f.YP.rotationDegrees(180.0F));
-        guiPose.scale(5.0F, -5.0F, 5.0F);
+        guiPose.scale(30.0F, -30.0F, 30.0F);
         RenderSystem.setShaderTexture(0, player.getSkinTextureLocation());
         VertexConsumer vertices = mc.renderBuffers().bufferSource()
                 .getBuffer(RenderType.entityCutoutNoCull(player.getSkinTextureLocation()));
@@ -100,6 +100,7 @@ public final class SoulHudOverlay {
         model.hat.render(guiPose, vertices, 15728880, OverlayTexture.NO_OVERLAY);
         mc.renderBuffers().bufferSource().endBatch(RenderType.entityCutoutNoCull(player.getSkinTextureLocation()));
         guiPose.popPose();
+        maskPortraitCorners(guiPose, centerX, centerY, 23);
     }
 
     // Row-based circles create smooth stepped medallions using the game's pixel-art style.
