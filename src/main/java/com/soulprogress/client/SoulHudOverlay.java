@@ -43,10 +43,10 @@ public final class SoulHudOverlay {
         disc(pose, X + 31, Y + 35, 29, 0xFFFFD783);
         disc(pose, X + 31, Y + 35, 26, 0xFF171018);
         disc(pose, X + 31, Y + 35, 23, 0xFF09070A);
-        // Enlarge the 8x8 face texture to a clear 32x32 portrait; draw the hat layer on top.
+        // Show only the front face texture, enlarged to fill the circular portrait.
+        // The hat/head overlay is intentionally omitted.
         RenderSystem.setShaderTexture(0, player.getSkinTextureLocation());
-        GuiComponent.blit(pose, X + 15, Y + 19, 0, 8, 8, 32, 32, 64, 64);
-        GuiComponent.blit(pose, X + 15, Y + 19, 0, 40, 8, 32, 32, 64, 64);
+        drawCircularFace(pose, X + 31, Y + 35, 23);
 
         // Small level seal hangs from the portrait medallion.
         disc(pose, X + 31, Y + 65, 12, 0xFF080609);
@@ -72,6 +72,18 @@ public final class SoulHudOverlay {
         int xp = Mth.clamp(ClientProgressCache.xp, 0, requiredXp);
         classicBar(pose, textX + 5, Y + 47, barWidth - 10, 10, (float) xp / requiredXp,
                 0xFF392052, 0xFF9C4BD0, "✦  " + xp + " / " + requiredXp);
+    }
+
+    // Scale only the 8x8 front-face skin region into circular horizontal scanlines.
+    private static void drawCircularFace(PoseStack pose, int cx, int cy, int radius) {
+        int diameter = radius * 2 + 1;
+        for (int dy = -radius; dy <= radius; dy++) {
+            int half = Mth.floor(Math.sqrt(radius * radius - dy * dy));
+            int rowWidth = half * 2 + 1;
+            int skinRow = Mth.clamp((dy + radius) * 8 / diameter, 0, 7);
+            GuiComponent.blit(pose, cx - half, cy + dy, 8, 8 + skinRow,
+                    rowWidth, 1, 8, 1, 64, 64);
+        }
     }
 
     // Row-based circles create smooth stepped medallions using the game's pixel-art style.
