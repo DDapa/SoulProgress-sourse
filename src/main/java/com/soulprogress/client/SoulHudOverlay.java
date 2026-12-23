@@ -43,9 +43,10 @@ public final class SoulHudOverlay {
         disc(pose, X + 31, Y + 35, 29, 0xFFFFD783);
         disc(pose, X + 31, Y + 35, 26, 0xFF171018);
         disc(pose, X + 31, Y + 35, 23, 0xFF09070A);
+        // Enlarge the 8x8 face texture to a clear 32x32 portrait; draw the hat layer on top.
         RenderSystem.setShaderTexture(0, player.getSkinTextureLocation());
-        GuiComponent.blit(pose, X + 15, Y + 19, 0, 8, 8, 8, 8, 64, 64);
-        GuiComponent.blit(pose, X + 15, Y + 19, 0, 40, 8, 8, 8, 64, 64);
+        GuiComponent.blit(pose, X + 15, Y + 19, 0, 8, 8, 32, 32, 64, 64);
+        GuiComponent.blit(pose, X + 15, Y + 19, 0, 40, 8, 32, 32, 64, 64);
 
         // Small level seal hangs from the portrait medallion.
         disc(pose, X + 31, Y + 65, 12, 0xFF080609);
