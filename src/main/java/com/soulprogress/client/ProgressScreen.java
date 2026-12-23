@@ -13,6 +13,7 @@ import net.minecraft.network.chat.TextComponent;
 public class ProgressScreen extends Screen {
     private static final int PANEL_WIDTH = 440;
     private static final int PANEL_HEIGHT = 270;
+    private static final float UI_SCALE = 0.75F;
     private final int[] pending = new int[4];
 
     public ProgressScreen() {
@@ -21,13 +22,15 @@ public class ProgressScreen extends Screen {
 
     @Override
     protected void init() {
-        int left = (this.width - PANEL_WIDTH) / 2;
-        int top = (this.height - PANEL_HEIGHT) / 2;
+        int scaledWidth = (int) (PANEL_WIDTH * UI_SCALE);
+        int scaledHeight = (int) (PANEL_HEIGHT * UI_SCALE);
+        int left = (this.width - scaledWidth) / 2;
+        int top = (this.height - scaledHeight) / 2;
         NetworkHandler.CHANNEL.sendToServer(new RequestProgressPacket());
         for (int id = 0; id < 4; id++) addAttributeButton(left, top, id);
-        addRenderableWidget(new Button(left + 408, top + 8, 20, 20,
+        addRenderableWidget(new Button(left + (int)(408 * UI_SCALE), top + (int)(8 * UI_SCALE), 16, 16,
                 new TextComponent("X"), button -> onClose()));
-        addRenderableWidget(new Button(left + 170, top + 241, 100, 20,
+        addRenderableWidget(new Button(left + (int)(170 * UI_SCALE), top + (int)(241 * UI_SCALE), 75, 17,
                 new TextComponent("Подтвердить"), button -> {
                     for (int id = 0; id < pending.length; id++) {
                         for (int i = 0; i < pending[id]; i++) {
@@ -40,8 +43,8 @@ public class ProgressScreen extends Screen {
     }
 
     private void addAttributeButton(int left, int top, int id) {
-        int y = top + 75 + id * 43;
-        addRenderableWidget(new Button(left + 390, y, 28, 25, new TextComponent("+"), button -> {
+        int y = top + (int)((75 + id * 43) * UI_SCALE);
+        addRenderableWidget(new Button(left + (int)(390 * UI_SCALE), y, 21, 19, new TextComponent("+"), button -> {
             int used = pending[0] + pending[1] + pending[2] + pending[3];
             if (used < ClientProgressCache.points) pending[id]++;
         }));
@@ -50,10 +53,15 @@ public class ProgressScreen extends Screen {
     @Override
     public void render(PoseStack pose, int mouseX, int mouseY, float partialTick) {
         renderBackground(pose);
-        int left = (this.width - PANEL_WIDTH) / 2;
-        int top = (this.height - PANEL_HEIGHT) / 2;
-
         GuiComponent.fill(pose, 0, 0, this.width, this.height, 0x66070D18);
+        int scaledWidth = (int) (PANEL_WIDTH * UI_SCALE);
+        int scaledHeight = (int) (PANEL_HEIGHT * UI_SCALE);
+        pose.pushPose();
+        pose.translate((this.width - scaledWidth) / 2.0F, (this.height - scaledHeight) / 2.0F, 0);
+        pose.scale(UI_SCALE, UI_SCALE, 1.0F);
+        int left = 0;
+        int top = 0;
+
         GuiComponent.fill(pose, left - 3, top - 3, left + PANEL_WIDTH + 3, top + PANEL_HEIGHT + 3, 0xFF60451F);
         GuiComponent.fill(pose, left - 1, top - 1, left + PANEL_WIDTH + 1, top + PANEL_HEIGHT + 1, 0xFFE0B85F);
         GuiComponent.fill(pose, left, top, left + PANEL_WIDTH, top + PANEL_HEIGHT, 0xF00D1421);
@@ -87,6 +95,7 @@ public class ProgressScreen extends Screen {
         drawAttribute(pose, statsLeft, cardTop, 1, "Выносливость", ClientProgressCache.endurance + pending[1], "Повышает максимальное здоровье", "+1% здоровья за очко", 0xFF55A65D);
         drawAttribute(pose, statsLeft, cardTop, 2, "Ловкость", ClientProgressCache.agility + pending[2], "Ускоряет передвижение персонажа", "+0,5% скорости за очко", 0xFF4B91D0);
         drawAttribute(pose, statsLeft, cardTop, 3, "Интеллект", ClientProgressCache.intelligence + pending[3], "Основа будущих магических умений", "Магические бонусы появятся позже", 0xFF9C65C8);
+        pose.popPose();
         super.render(pose, mouseX, mouseY, partialTick);
     }
 
