@@ -1,8 +1,6 @@
 package com.soulprogress.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.systems.RenderSystem;
-import net.minecraft.resources.ResourceLocation;
 import com.soulprogress.AllocateAttributePacket;
 import com.soulprogress.ClientProgressCache;
 import com.soulprogress.NetworkHandler;
@@ -16,7 +14,6 @@ public class ProgressScreen extends Screen {
     private static final int PANEL_WIDTH = 440;
     private static final int PANEL_HEIGHT = 270;
     private static final float UI_SCALE = 0.75F;
-    private static final ResourceLocation FANTASY_BACKGROUND = new ResourceLocation("soulprogress", "textures/gui/fantasy_landscape.png");
     private final int[] pending = new int[4];
 
     public ProgressScreen() {
@@ -55,10 +52,8 @@ public class ProgressScreen extends Screen {
 
     @Override
     public void render(PoseStack pose, int mouseX, int mouseY, float partialTick) {
-        RenderSystem.setShaderTexture(0, FANTASY_BACKGROUND);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        blit(pose, 0, 0, this.width, this.height, 0, 0, 160, 90, 160, 90);
-        GuiComponent.fill(pose, 0, 0, this.width, this.height, 0x55070D18);
+        renderBackground(pose);
+        GuiComponent.fill(pose, 0, 0, this.width, this.height, 0x66070D18);
         int scaledWidth = (int) (PANEL_WIDTH * UI_SCALE);
         int scaledHeight = (int) (PANEL_HEIGHT * UI_SCALE);
         pose.pushPose();
@@ -67,9 +62,8 @@ public class ProgressScreen extends Screen {
         int left = 0;
         int top = 0;
 
-        GuiComponent.fill(pose, left - 5, top - 5, left + PANEL_WIDTH + 5, top + PANEL_HEIGHT + 5, 0xAA090D18);
-        GuiComponent.fill(pose, left - 3, top - 3, left + PANEL_WIDTH + 3, top + PANEL_HEIGHT + 3, 0xFF5A3925);
-        GuiComponent.fill(pose, left - 1, top - 1, left + PANEL_WIDTH + 1, top + PANEL_HEIGHT + 1, 0xFFFFD98A);
+        GuiComponent.fill(pose, left - 3, top - 3, left + PANEL_WIDTH + 3, top + PANEL_HEIGHT + 3, 0xFF60451F);
+        GuiComponent.fill(pose, left - 1, top - 1, left + PANEL_WIDTH + 1, top + PANEL_HEIGHT + 1, 0xFFE0B85F);
         GuiComponent.fill(pose, left, top, left + PANEL_WIDTH, top + PANEL_HEIGHT, 0xF00D1421);
         GuiComponent.fill(pose, left + 2, top + 2, left + PANEL_WIDTH - 2, top + PANEL_HEIGHT - 2, 0xF019202D);
         GuiComponent.fill(pose, left + 10, top + 8, left + PANEL_WIDTH - 10, top + 39, 0xFF222A3A);
@@ -117,17 +111,42 @@ public class ProgressScreen extends Screen {
         drawRightAligned(pose, String.valueOf(value), left + 270, y + 11, 0xFFFFFFFF);
     }
 
-    // Smooth jewel-like attribute medallions rendered with layered highlights.
+    // Pixel-art emblems: sword, heart, wings and star.
     private void drawAttributeIcon(PoseStack pose, int x, int y, int id) {
-        int[] glow = {0x66F07845, 0x6659E879, 0x6654BFFF, 0x66C36BFF};
-        int[] jewel = {0xFFB94732, 0xFF258A55, 0xFF286DB5, 0xFF813BB4};
-        String[] glyphs = {"⚔", "♥", "❧", "✦"};
-        GuiComponent.fill(pose, x - 5, y - 5, x + 23, y + 23, glow[id]);
-        GuiComponent.fill(pose, x - 3, y - 3, x + 21, y + 21, 0xFF080D18);
-        GuiComponent.fill(pose, x - 2, y - 2, x + 20, y + 20, jewel[id]);
-        GuiComponent.fill(pose, x, y, x + 18, y + 18, 0x55303040);
-        GuiComponent.fill(pose, x + 2, y + 1, x + 9, y + 3, 0x88FFFFFF);
-        drawCenteredString(pose, this.font, glyphs[id], x + 9, y + 4, 0xFFFFF2D0);
+        GuiComponent.fill(pose, x - 3, y - 3, x + 17, y + 17, 0xFF111824);
+        GuiComponent.fill(pose, x - 2, y - 2, x + 16, y + 16, 0xFF30394A);
+        if (id == 0) {
+            iconPixel(pose, x + 10, y, x + 14, y + 4, 0xFFFFE8B0);
+            iconPixel(pose, x + 7, y + 4, x + 12, y + 8, 0xFFDCE8F5);
+            iconPixel(pose, x + 4, y + 8, x + 9, y + 12, 0xFFB9C9D8);
+            iconPixel(pose, x + 2, y + 10, x + 6, y + 14, 0xFFFFD477);
+            iconPixel(pose, x + 7, y + 10, x + 14, y + 12, 0xFFFFD477);
+            iconPixel(pose, x + 2, y + 14, x + 5, y + 17, 0xFF8A552D);
+        } else if (id == 1) {
+            iconPixel(pose, x + 1, y + 2, x + 7, y + 7, 0xFFFF7890);
+            iconPixel(pose, x + 9, y + 2, x + 15, y + 7, 0xFFFF7890);
+            iconPixel(pose, x, y + 5, x + 16, y + 11, 0xFFE94D68);
+            iconPixel(pose, x + 3, y + 10, x + 13, y + 14, 0xFFE94D68);
+            iconPixel(pose, x + 6, y + 13, x + 10, y + 16, 0xFFE94D68);
+            iconPixel(pose, x + 3, y + 3, x + 6, y + 5, 0xFFFFC1CB);
+        } else if (id == 2) {
+            iconPixel(pose, x + 7, y + 2, x + 10, y + 15, 0xFFB9E8FF);
+            iconPixel(pose, x + 1, y + 3, x + 7, y + 7, 0xFF70C7FF);
+            iconPixel(pose, x, y + 7, x + 6, y + 11, 0xFF4B91D0);
+            iconPixel(pose, x + 2, y + 11, x + 7, y + 14, 0xFF70C7FF);
+            iconPixel(pose, x + 10, y + 3, x + 16, y + 7, 0xFF70C7FF);
+            iconPixel(pose, x + 11, y + 7, x + 17, y + 11, 0xFF4B91D0);
+            iconPixel(pose, x + 10, y + 11, x + 15, y + 14, 0xFF70C7FF);
+        } else {
+            iconPixel(pose, x + 7, y, x + 11, y + 17, 0xFFE8C5FF);
+            iconPixel(pose, x + 2, y + 6, x + 16, y + 11, 0xFFE8C5FF);
+            iconPixel(pose, x + 4, y + 4, x + 14, y + 13, 0xFFB878F2);
+            iconPixel(pose, x + 7, y + 6, x + 11, y + 10, 0xFFFFFFFF);
+        }
+    }
+
+    private void iconPixel(PoseStack pose, int x1, int y1, int x2, int y2, int color) {
+        GuiComponent.fill(pose, x1, y1, x2, y2, color);
     }
     private void drawBar(PoseStack pose, int x, int y, int width, int height,
                          int value, int max, int color) {
