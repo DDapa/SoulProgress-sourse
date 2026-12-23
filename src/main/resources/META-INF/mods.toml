@@ -1,0 +1,26 @@
+modLoader="javafml"
+loaderVersion="[40,)"
+license="MIT"
+
+[[mods]]
+modId="soulprogress"
+version="${file.jarVersion}"
+displayName="SoulProgress"
+authors="SoulProgress Team"
+description='''
+Adds an RPG character progression system with Soul XP and four attributes.
+'''
+
+[[dependencies.soulprogress]]
+modId="forge"
+mandatory=true
+versionRange="[40,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.soulprogress]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.18.2,1.19)"
+ordering="NONE"
+side="BOTH"
