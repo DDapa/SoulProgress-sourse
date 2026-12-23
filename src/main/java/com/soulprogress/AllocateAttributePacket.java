@@ -24,7 +24,8 @@ public class AllocateAttributePacket {
     public static void handle(AllocateAttributePacket msg, Supplier<NetworkEvent.Context> context) {
         NetworkEvent.Context ctx = context.get();
         ctx.enqueueWork(() -> {
-            if (!(ctx.getSender() instanceof ServerPlayer player)) return;
+            ServerPlayer player = ctx.getSender();
+            if (player == null) return;
             String key;
             switch (msg.attributeId) {
                 case 0: key = "strength"; break;
