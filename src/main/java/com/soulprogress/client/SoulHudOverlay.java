@@ -90,7 +90,7 @@ public final class SoulHudOverlay {
 
         guiPose.pushPose();
         guiPose.translate(centerX, centerY - 10.5D, 120.0D);
-        guiPose.scale(2.65F, -2.65F, 2.65F);
+        guiPose.scale(4.0F, -4.0F, 4.0F);
         RenderSystem.setShaderTexture(0, player.getSkinTextureLocation());
         VertexConsumer vertices = mc.renderBuffers().bufferSource()
                 .getBuffer(RenderType.entityCutoutNoCull(player.getSkinTextureLocation()));
