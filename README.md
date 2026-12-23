@@ -1,34 +1,33 @@
 # SoulProgress
 
-An RPG progression mod for Minecraft 1.18.2 using Minecraft Forge.
+An RPG character progression mod for Minecraft 1.18.2 using Minecraft Forge.
 
 ## Requirements
 - Minecraft 1.18.2
 - Minecraft Forge 40.2.21
 - Java 17
 
-## Current prototype
-- Separate Soul XP counter stored in player persistent data.
-- Mob kill reward: 10 Soul XP (last-hit player receives the reward).
-- Level requirement: baseXp + xpPerLevel * currentLevel (defaults: 100 + 50 × level).
-- 5 skill points per level.
-- Persistent attributes: Strength, Endurance, Intelligence, Speed.
-- Configurable XP curve, points per level, and per-attribute point cap.
-- O key opens the initial client-side menu shell.
-- GitHub Actions builds the JAR and uploads it as an artifact.
+## Character progression
+- Separate Soul XP counter; vanilla Minecraft experience is not replaced.
+- Mob kill reward: 10 Soul XP (the player who lands the killing blow receives it).
+- Level requirement: `baseXp + xpPerLevel * currentLevel` (defaults: 100 + 50 × level).
+- Every new Soul level grants 5 character attribute points by default.
+- Players freely distribute unspent points between Strength, Agility, Endurance, and Intelligence.
+- Strength: +1% damage per point.
+- Agility: +0.5% movement speed per point.
+- Endurance: +1% maximum health per point.
+- Intelligence is reserved for future magic mechanics.
+- Progress and allocated attributes persist after death.
+- Press O to open the Character Attributes menu.
+
+## Configuration
+The common config allows changing the XP curve, points awarded per level, and the maximum points invested in each attribute (0 means unlimited).
 
 ## Build locally
 ```bash
-gradle --version
 gradle --no-daemon build
 ```
 The JAR will be in build/libs/.
 
 ## Build on GitHub
 Open Actions, select Build SoulProgress, and download the SoulProgress-1.0.0 artifact from a successful run.
-
-## Planned next
-- Server-authoritative skill allocation packets and functional + buttons.
-- Attribute modifiers and client synchronization.
-- Configurable per-mob Soul XP rewards.
-- Finished RPG menu layout.
