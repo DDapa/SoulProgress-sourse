@@ -10,11 +10,13 @@ import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.TextComponent;
+import net.minecraft.resources.ResourceLocation;
 
 public class ProgressScreen extends Screen {
     private static final int PANEL_WIDTH = 440;
     private static final int PANEL_HEIGHT = 270;
     private static final float UI_SCALE = 0.75F;
+    private static final ResourceLocation FANTASY_BACKGROUND = new ResourceLocation("soulprogress", "textures/gui/fantasy_landscape.jpg");
     private final int[] pending = new int[4];
 
     public ProgressScreen() {
@@ -53,9 +55,11 @@ public class ProgressScreen extends Screen {
 
     @Override
     public void render(PoseStack pose, int mouseX, int mouseY, float partialTick) {
-        GuiComponent.fill(pose, 0, 0, this.width, this.height, 0xFF090F1B);
-        GuiComponent.fill(pose, 0, 0, this.width, this.height / 2, 0xFF101A2B);
-        GuiComponent.fill(pose, 0, this.height / 2, this.width, this.height, 0xFF080D17);
+        RenderSystem.setShaderTexture(0, FANTASY_BACKGROUND);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        blit(pose, 0, 0, this.width, this.height, 0, 0, 320, 180, 320, 180);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        GuiComponent.fill(pose, 0, 0, this.width, this.height, 0x66070D18);
         int scaledWidth = (int) (PANEL_WIDTH * UI_SCALE);
         int scaledHeight = (int) (PANEL_HEIGHT * UI_SCALE);
         pose.pushPose();
@@ -67,15 +71,15 @@ public class ProgressScreen extends Screen {
         GuiComponent.fill(pose, left - 5, top - 5, left + PANEL_WIDTH + 5, top + PANEL_HEIGHT + 5, 0xAA090D18);
         GuiComponent.fill(pose, left - 3, top - 3, left + PANEL_WIDTH + 3, top + PANEL_HEIGHT + 3, 0xFF5A3925);
         GuiComponent.fill(pose, left - 1, top - 1, left + PANEL_WIDTH + 1, top + PANEL_HEIGHT + 1, 0xFFFFD98A);
-        GuiComponent.fill(pose, left, top, left + PANEL_WIDTH, top + PANEL_HEIGHT, 0xF00D1421);
-        GuiComponent.fill(pose, left + 2, top + 2, left + PANEL_WIDTH - 2, top + PANEL_HEIGHT - 2, 0xF019202D);
-        GuiComponent.fill(pose, left + 10, top + 8, left + PANEL_WIDTH - 10, top + 39, 0xFF222A3A);
+        GuiComponent.fill(pose, left, top, left + PANEL_WIDTH, top + PANEL_HEIGHT, 0xD00D1421);
+        GuiComponent.fill(pose, left + 2, top + 2, left + PANEL_WIDTH - 2, top + PANEL_HEIGHT - 2, 0xD019202D);
+        GuiComponent.fill(pose, left + 10, top + 8, left + PANEL_WIDTH - 10, top + 39, 0xE6222A3A);
         GuiComponent.fill(pose, left + 10, top + 8, left + PANEL_WIDTH - 10, top + 9, 0xFFFFD477);
         drawCenteredString(pose, this.font, "✦ ХАРАКТЕРИСТИКИ ✦", this.width / 2, top + 19, 0xFFFFE2A0);
 
         int cardLeft = left + 12;
         int cardTop = top + 48;
-        GuiComponent.fill(pose, cardLeft, cardTop, cardLeft + 116, top + 231, 0xFF202A3A);
+        GuiComponent.fill(pose, cardLeft, cardTop, cardLeft + 116, top + 231, 0xD8202A3A);
         GuiComponent.fill(pose, cardLeft, cardTop, cardLeft + 116, cardTop + 2, 0xFFD4A94F);
         drawCenteredString(pose, this.font, "ГЕРОЙ", cardLeft + 58, cardTop + 10, 0xFFFFD477);
         drawCenteredString(pose, this.font, "Уровень", cardLeft + 58, cardTop + 31, 0xFFBFCADD);
@@ -91,7 +95,7 @@ public class ProgressScreen extends Screen {
         drawCenteredString(pose, this.font, "получай 5 очков", cardLeft + 58, cardTop + 189, 0xFF9EABC0);
 
         int statsLeft = left + 137;
-        GuiComponent.fill(pose, statsLeft, cardTop, left + PANEL_WIDTH - 12, top + 231, 0xFF171F2C);
+        GuiComponent.fill(pose, statsLeft, cardTop, left + PANEL_WIDTH - 12, top + 231, 0xD8171F2C);
         drawString(pose, this.font, "ТВОИ СПОСОБНОСТИ", statsLeft + 9, cardTop + 8, 0xFFFFD477);
         drawRightAligned(pose, "УРОВЕНЬ", left + 380, cardTop + 8, 0xFF9EABC0);
         drawAttribute(pose, statsLeft, cardTop, 0, "Сила", ClientProgressCache.strength + pending[0], "Увеличивает физический урон", "+1% урона за очко", 0xFFB94D43);
@@ -105,7 +109,7 @@ public class ProgressScreen extends Screen {
     private void drawAttribute(PoseStack pose, int left, int top, int id, String name,
                                int value, String description, String bonus, int accent) {
         int y = top + 27 + id * 43;
-        GuiComponent.fill(pose, left + 5, y, left + 278, y + 39, 0xFF242E3E);
+        GuiComponent.fill(pose, left + 5, y, left + 278, y + 39, 0xD8242E3E);
         GuiComponent.fill(pose, left + 5, y, left + 8, y + 39, accent);
         drawAttributeIcon(pose, left + 14, y + 10, id);
         drawString(pose, this.font, name, left + 36, y + 4, 0xFFFFE4AE);
