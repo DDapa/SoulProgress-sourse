@@ -1,14 +1,14 @@
 package com.soulprogress.client;
 
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.network.chat.Component;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.GuiComponent;
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.TextComponent;
 
 public class ProgressScreen extends Screen {
     public ProgressScreen() {
-        super(Component.literal("SoulProgress"));
+        super(new TextComponent("SoulProgress"));
     }
 
     @Override
@@ -16,7 +16,7 @@ public class ProgressScreen extends Screen {
         int left = (this.width - 240) / 2;
         int top = (this.height - 150) / 2;
         addRenderableWidget(new Button(left + 80, top + 116, 80, 20,
-                Component.literal("Закрыть"), button -> onClose()));
+                new TextComponent("Закрыть"), button -> onClose()));
     }
 
     @Override
