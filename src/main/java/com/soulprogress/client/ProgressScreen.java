@@ -10,13 +10,11 @@ import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.TextComponent;
-import net.minecraft.resources.ResourceLocation;
 
 public class ProgressScreen extends Screen {
     private static final int PANEL_WIDTH = 440;
     private static final int PANEL_HEIGHT = 270;
     private static final float UI_SCALE = 0.75F;
-    private static final ResourceLocation FANTASY_BACKGROUND = new ResourceLocation("soulprogress", "textures/gui/fantasy_landscape.png");
     private final int[] pending = new int[4];
 
     public ProgressScreen() {
@@ -55,10 +53,9 @@ public class ProgressScreen extends Screen {
 
     @Override
     public void render(PoseStack pose, int mouseX, int mouseY, float partialTick) {
-        RenderSystem.setShaderTexture(0, FANTASY_BACKGROUND);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        blit(pose, 0, 0, this.width, this.height, 0, 0, 160, 90, 160, 90);
-        GuiComponent.fill(pose, 0, 0, this.width, this.height, 0x55070D18);
+        GuiComponent.fill(pose, 0, 0, this.width, this.height, 0xFF090F1B);
+        GuiComponent.fill(pose, 0, 0, this.width, this.height / 2, 0xFF101A2B);
+        GuiComponent.fill(pose, 0, this.height / 2, this.width, this.height, 0xFF080D17);
         int scaledWidth = (int) (PANEL_WIDTH * UI_SCALE);
         int scaledHeight = (int) (PANEL_HEIGHT * UI_SCALE);
         pose.pushPose();
