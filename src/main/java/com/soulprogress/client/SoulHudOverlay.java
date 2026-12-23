@@ -103,6 +103,15 @@ public final class SoulHudOverlay {
         maskPortraitCorners(guiPose, centerX, centerY, 23);
     }
 
+    // Mask the parts of the enlarged 3D head that extend beyond the circular portrait.
+    private static void maskPortraitCorners(PoseStack pose, int cx, int cy, int radius) {
+        for (int dy = -radius; dy <= radius; dy++) {
+            int half = Mth.floor(Math.sqrt(radius * radius - dy * dy));
+            GuiComponent.fill(pose, cx - radius - 1, cy + dy, cx - half, cy + dy + 1, 0xFF09070A);
+            GuiComponent.fill(pose, cx + half + 1, cy + dy, cx + radius + 2, cy + dy + 1, 0xFF09070A);
+        }
+    }
+
     // Row-based circles create smooth stepped medallions using the game's pixel-art style.
     private static void disc(PoseStack pose, int cx, int cy, int radius, int color) {
         for (int dy = -radius; dy <= radius; dy++) {
