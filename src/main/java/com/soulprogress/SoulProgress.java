@@ -17,6 +17,7 @@ public class SoulProgress {
     public SoulProgress() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, SoulConfig.SPEC);
+        NetworkHandler.register();
         MinecraftForge.EVENT_BUS.register(new ProgressEvents());
         LOGGER.info("SoulProgress initialized");
     }
