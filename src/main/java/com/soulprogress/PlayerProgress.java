@@ -1,6 +1,7 @@
 package com.soulprogress;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 
 public final class PlayerProgress {
@@ -16,12 +17,16 @@ public final class PlayerProgress {
             data.putInt("xp", 0);
             data.putInt("points", 0);
             data.putInt("strength", 0);
+            data.putInt("agility", 0);
             data.putInt("endurance", 0);
             data.putInt("intelligence", 0);
-            data.putInt("speed", 0);
             persistent.put(ROOT, data);
         }
-        return persistent.getCompound(ROOT);
+        CompoundTag data = persistent.getCompound(ROOT);
+        if (!data.contains("agility")) {
+            data.putInt("agility", data.getInt("speed"));
+        }
+        return data;
     }
 
     public static void copy(Player from, Player to) {
@@ -44,5 +49,30 @@ public final class PlayerProgress {
             data.putInt("level", data.getInt("level") + 1);
             data.putInt("points", data.getInt("points") + SoulConfig.POINTS_PER_LEVEL.get());
         }
+        sync(player);
+    }
+
+    public static boolean allocate(ServerPlayer player, String attribute) {
+        CompoundTag data = get(player);
+        if (data.getInt("points") <= 0) return false;
+        int current = data.getInt(attribute);
+        int cap = SoulConfig.MAX_ATTRIBUTE_POINTS.get();
+        if (cap > 0 && current >= cap) return false;
+        data.putInt(attribute, current + 1);
+        data.putInt("points", data.getInt("points") - 1);
+        sync(player);
+        return true;
+    }
+
+    public static SyncProgressPacket snapshot(Player player) {
+        CompoundTag data = get(player);
+        int level = data.getInt("level");
+        return new SyncProgressPacket(level, data.getInt("xp"), requiredXp(level), data.getInt("points"),
+                data.getInt("strength"), data.getInt("agility"), data.getInt("endurance"),
+                data.getInt("intelligence"));
+    }
+
+    public static void sync(Player player) {
+        if (player instanceof ServerPlayer) NetworkHandler.sync((ServerPlayer) player);
     }
 }
