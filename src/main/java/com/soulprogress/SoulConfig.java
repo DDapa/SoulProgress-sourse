@@ -13,7 +13,7 @@ public final class SoulConfig {
 
     static {
         BUILDER.push("progression");
-        POINTS_PER_LEVEL = BUILDER.comment("Skill points awarded for each Soul level.")
+        POINTS_PER_LEVEL = BUILDER.comment("Character attribute points awarded for each Soul level.")
                 .defineInRange("pointsPerLevel", 5, 0, 1000);
         BASE_XP = BUILDER.comment("Base Soul XP required for the next level.")
                 .defineInRange("baseXp", 100, 1, 1000000);
