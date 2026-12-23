@@ -2,11 +2,16 @@ package com.soulprogress.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.soulprogress.ClientProgressCache;
 import com.soulprogress.SoulProgress;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.client.model.PlayerModel;
 import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
@@ -43,10 +48,8 @@ public final class SoulHudOverlay {
         disc(pose, X + 31, Y + 35, 29, 0xFFFFD783);
         disc(pose, X + 31, Y + 35, 26, 0xFF171018);
         disc(pose, X + 31, Y + 35, 23, 0xFF09070A);
-        // Show only the front face texture, enlarged to fill the circular portrait.
-        // The hat/head overlay is intentionally omitted.
-        RenderSystem.setShaderTexture(0, player.getSkinTextureLocation());
-        drawCircularFace(pose, X + 31, Y + 35, 23);
+        // Render the actual 3D player head model using the player's skin.
+        renderPlayerHead(mc, pose, player, X + 31, Y + 35);
 
         // Small level seal hangs from the portrait medallion.
         disc(pose, X + 31, Y + 65, 12, 0xFF080609);
@@ -74,16 +77,27 @@ public final class SoulHudOverlay {
                 0xFF392052, 0xFF9C4BD0, "✦  " + xp + " / " + requiredXp);
     }
 
-    // Scale only the 8x8 front-face skin region into circular horizontal scanlines.
-    private static void drawCircularFace(PoseStack pose, int cx, int cy, int radius) {
-        int diameter = radius * 2 + 1;
-        for (int dy = -radius; dy <= radius; dy++) {
-            int half = Mth.floor(Math.sqrt(radius * radius - dy * dy));
-            int rowWidth = half * 2 + 1;
-            int skinRow = Mth.clamp((dy + radius) * 8 / diameter, 0, 7);
-            GuiComponent.blit(pose, cx - half, cy + dy, 8, 8 + skinRow,
-                    rowWidth, 1, 8, 1, 64, 64);
-        }
+    // Render the player's real 3D head model into the HUD portrait.
+    @SuppressWarnings("unchecked")
+    private static void renderPlayerHead(Minecraft mc, PoseStack guiPose,
+                                         AbstractClientPlayer player, int centerX, int centerY) {
+        if (!(mc.getEntityRenderDispatcher().getRenderer(player) instanceof PlayerRenderer renderer)) return;
+        PlayerModel<AbstractClientPlayer> model = renderer.getModel();
+        model.setupAnim(player, 0.0F, 0.0F, player.tickCount, 0.0F, 0.0F);
+        model.head.yRot = 0.0F;
+        model.head.xRot = 0.0F;
+        model.head.zRot = 0.0F;
+
+        guiPose.pushPose();
+        guiPose.translate(centerX, centerY - 10.5D, 120.0D);
+        guiPose.scale(2.65F, -2.65F, 2.65F);
+        RenderSystem.setShaderTexture(0, player.getSkinTextureLocation());
+        VertexConsumer vertices = mc.renderBuffers().bufferSource()
+                .getBuffer(RenderType.entityCutoutNoCull(player.getSkinTextureLocation()));
+        model.head.render(guiPose, vertices, 15728880, OverlayTexture.NO_OVERLAY);
+        model.hat.render(guiPose, vertices, 15728880, OverlayTexture.NO_OVERLAY);
+        mc.renderBuffers().bufferSource().endBatch(RenderType.entityCutoutNoCull(player.getSkinTextureLocation()));
+        guiPose.popPose();
     }
 
     // Row-based circles create smooth stepped medallions using the game's pixel-art style.
