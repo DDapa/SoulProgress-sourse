@@ -9,6 +9,9 @@ public final class SoulConfig {
     public static final ForgeConfigSpec.IntValue MAX_ATTRIBUTE_POINTS;
     public static final ForgeConfigSpec.IntValue BASE_XP;
     public static final ForgeConfigSpec.IntValue XP_PER_LEVEL;
+    public static final ForgeConfigSpec.IntValue HIT_CHANCE;
+    public static final ForgeConfigSpec.IntValue CRITICAL_CHANCE;
+    public static final ForgeConfigSpec.DoubleValue CRITICAL_MULTIPLIER;
     public static final ForgeConfigSpec SPEC;
 
     static {
@@ -24,6 +27,15 @@ public final class SoulConfig {
         BUILDER.push("attributes");
         MAX_ATTRIBUTE_POINTS = BUILDER.comment("Maximum allocated points per attribute; 0 means unlimited.")
                 .defineInRange("maxAttributePoints", 0, 0, 1000000);
+        BUILDER.pop();
+
+        BUILDER.push("combat");
+        HIT_CHANCE = BUILDER.comment("Chance for a player attack to hit, in percent.")
+                .defineInRange("hitChance", 95, 0, 100);
+        CRITICAL_CHANCE = BUILDER.comment("Chance for a successful player attack to be critical, in percent.")
+                .defineInRange("criticalChance", 10, 0, 100);
+        CRITICAL_MULTIPLIER = BUILDER.comment("Damage multiplier applied to critical hits.")
+                .defineInRange("criticalMultiplier", 1.5D, 1.0D, 10.0D);
         BUILDER.pop();
         SPEC = BUILDER.build();
     }
