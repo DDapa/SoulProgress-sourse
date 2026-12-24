@@ -37,42 +37,6 @@ dependencies {
 }
 
 
-def generatedHudResources = layout.buildDirectory.dir('generated/soulprogressResources')
-sourceSets { main { resources.srcDir(generatedHudResources) } }
-tasks.register('generateSoulProgressHudTexture') {
-    outputs.file(generatedHudResources.map { it.file('assets/soulprogress/textures/gui/soulprogress_hud.png') })
-    doLast {
-        def output = generatedHudResources.get().file('assets/soulprogress/textures/gui/soulprogress_hud.png').asFile
-        output.parentFile.mkdirs()
-        def image = new java.awt.image.BufferedImage(256, 88, java.awt.image.BufferedImage.TYPE_INT_ARGB)
-        def g = image.createGraphics()
-        g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON)
-        g.setColor(new java.awt.Color(0, 0, 0, 0)); g.fillRect(0, 0, 256, 88)
-        g.setPaint(new java.awt.GradientPaint(60, 8, new java.awt.Color(38, 27, 19, 245), 60, 80, new java.awt.Color(9, 12, 19, 245)))
-        g.fillRoundRect(58, 8, 190, 72, 12, 12)
-        g.setPaint(new java.awt.GradientPaint(60, 8, new java.awt.Color(255, 224, 132), 245, 80, new java.awt.Color(116, 62, 18)))
-        g.setStroke(new java.awt.BasicStroke(3.0f)); g.drawRoundRect(58, 8, 190, 72, 12, 12)
-        g.setColor(new java.awt.Color(255, 225, 142, 190)); g.setStroke(new java.awt.BasicStroke(1.0f)); g.drawRoundRect(62, 12, 182, 64, 8, 8)
-        [20, 47].each { yy ->
-            g.setPaint(new java.awt.GradientPaint(70, yy, new java.awt.Color(7, 11, 19), 70, yy + 17, new java.awt.Color(25, 18, 19)))
-            g.fillRoundRect(69, yy, 168, 17, 7, 7)
-            g.setColor(new java.awt.Color(224, 174, 76)); g.setStroke(new java.awt.BasicStroke(1.4f)); g.drawRoundRect(69, yy, 168, 17, 7, 7)
-        }
-        g.setPaint(new java.awt.GradientPaint(8, 8, new java.awt.Color(255, 231, 153), 58, 60, new java.awt.Color(128, 69, 20)))
-        g.setStroke(new java.awt.BasicStroke(6.0f)); g.drawOval(5, 2, 64, 64)
-        g.setColor(new java.awt.Color(255, 232, 161)); g.setStroke(new java.awt.BasicStroke(1.5f)); g.drawOval(9, 6, 56, 56)
-        g.setPaint(new java.awt.GradientPaint(15, 63, new java.awt.Color(255, 228, 145), 43, 87, new java.awt.Color(118, 61, 17)))
-        g.fillOval(17, 60, 29, 27); g.setStroke(new java.awt.BasicStroke(2.5f)); g.drawOval(17, 60, 29, 27)
-        g.setColor(new java.awt.Color(255, 238, 191)); g.setStroke(new java.awt.BasicStroke(1.0f)); g.drawOval(20, 63, 23, 21)
-        def gem = new java.awt.Polygon([36, 43, 36] as int[], [1, 10, 19] as int[], 3)
-        g.setColor(new java.awt.Color(255, 222, 130)); g.fillPolygon(gem)
-        def innerGem = new java.awt.Polygon([36, 41, 36] as int[], [4, 10, 16] as int[], 3)
-        g.setColor(new java.awt.Color(34, 157, 238)); g.fillPolygon(innerGem)
-        g.dispose()
-        javax.imageio.ImageIO.write(image, 'png', output)
-    }
-}
-tasks.named('processResources') { dependsOn tasks.named('generateSoulProgressHudTexture') }
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
