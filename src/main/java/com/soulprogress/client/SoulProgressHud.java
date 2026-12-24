@@ -33,7 +33,7 @@ public final class SoulProgressHud {
         if (mc.player == null || mc.options.hideGui) return;
         LocalPlayer player = mc.player;
 
-        int x = event.getWindow().getGuiScaledWidth() - WIDTH - 8;
+        int x = 8;
         int y = 8;
         PoseStack pose = event.getMatrixStack();
 
@@ -43,23 +43,23 @@ public final class SoulProgressHud {
         int xp = Mth.clamp(ClientProgressCache.xp, 0, requiredXp);
 
         // Live fills are rendered below the ornamental PNG.
-        drawBar(pose, x + 88, y + 28, 215, 15, health / maxHealth, 0xFFE12F2B);
-        drawBar(pose, x + 88, y + 59, 215, 13, (float) xp / requiredXp, 0xFF8738C9);
+        drawBar(pose, x + 70, y + 22, 172, 12, health / maxHealth, 0xFFE12F2B);
+        drawBar(pose, x + 70, y + 47, 172, 10, (float) xp / requiredXp, 0xFF8738C9);
 
         // Player skin in the large circular portrait opening.
         RenderSystem.setShaderTexture(0, player.getSkinTextureLocation());
-        GuiComponent.blit(pose, x + 19, y + 20, 8, 8, 55, 49, 64, 64);
-        GuiComponent.blit(pose, x + 19, y + 20, 40, 8, 55, 49, 64, 64);
+        GuiComponent.blit(pose, x + 15, y + 16, 8, 8, 44, 39, 64, 64);
+        GuiComponent.blit(pose, x + 15, y + 16, 40, 8, 44, 39, 64, 64);
 
         // Exact supplied image: 2048x705 source, scaled proportionally to 320x110.
         RenderSystem.setShaderTexture(0, FRAME);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         GuiComponent.blit(pose, x, y, WIDTH, HEIGHT, 0, 0, TEXTURE_WIDTH, TEXTURE_HEIGHT, TEXTURE_WIDTH, TEXTURE_HEIGHT);
 
-        mc.font.drawShadow(pose, player.getGameProfile().getName(), x + 91, y + 10, 0xFFFFE8C2);
-        drawCentered(mc, pose, format(health) + " / " + format(maxHealth), x + 198, y + 29, 0xFFFFFFFF);
-        drawCentered(mc, pose, xp + " / " + requiredXp, x + 198, y + 60, 0xFFFFFFFF);
-        drawCentered(mc, pose, String.valueOf(ClientProgressCache.level), x + 38, y + 75, 0xFFFFFFFF);
+        mc.font.drawShadow(pose, player.getGameProfile().getName(), x + 73, y + 8, 0xFFFFE8C2);
+        drawCentered(mc, pose, format(health) + " / " + format(maxHealth), x + 158, y + 23, 0xFFFFFFFF);
+        drawCentered(mc, pose, xp + " / " + requiredXp, x + 158, y + 48, 0xFFFFFFFF);
+        drawCentered(mc, pose, String.valueOf(ClientProgressCache.level), x + 30, y + 60, 0xFFFFFFFF);
     }
 
     private static void drawBar(PoseStack pose, int x, int y, int width, int height,
