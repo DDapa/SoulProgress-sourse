@@ -18,6 +18,7 @@ import java.util.UUID;
 public class ProgressEvents {
     private static final UUID AGILITY_MODIFIER = UUID.fromString("6a7c7d10-50d5-4db4-9f62-02b79c9e1101");
     private static final UUID ENDURANCE_MODIFIER = UUID.fromString("6a7c7d10-50d5-4db4-9f62-02b79c9e1102");
+    private static final String CRITICAL_HIT_TAG = "SoulProgressCriticalHit";
 
     @SubscribeEvent
     public void onMobKilled(LivingDeathEvent event) {
@@ -60,9 +61,23 @@ public class ProgressEvents {
     @SubscribeEvent
     public void onPlayerDealsDamage(LivingHurtEvent event) {
         if (!(event.getSource().getEntity() instanceof ServerPlayer)) return;
+        if (!(event.getEntity() instanceof Mob)) return;
+
         ServerPlayer player = (ServerPlayer) event.getSource().getEntity();
+        float roll = player.getRandom().nextFloat() * 100.0F;
+        if (roll >= SoulConfig.HIT_CHANCE.get()) {
+            event.setCanceled(true);
+            sendCombatResult(event.getEntity(), 0.0F, DamageNumberPacket.MISS);
+            return;
+        }
+
         int strength = PlayerProgress.get(player).getInt("strength");
-        if (strength > 0) event.setAmount(event.getAmount() * (1.0F + strength * 0.01F));
+        float damage = event.getAmount() * (1.0F + strength * 0.01F);
+        if (player.getRandom().nextFloat() * 100.0F < SoulConfig.CRITICAL_CHANCE.get()) {
+            damage *= SoulConfig.CRITICAL_MULTIPLIER.get().floatValue();
+            event.getEntity().getPersistentData().putBoolean(CRITICAL_HIT_TAG, true);
+        }
+        event.setAmount(damage);
     }
 
     /** Broadcasts the final damage actually applied after armor and other mitigation. */
@@ -70,9 +85,16 @@ public class ProgressEvents {
     public void onPlayerDealsFinalDamage(LivingDamageEvent event) {
         if (!(event.getSource().getEntity() instanceof ServerPlayer)) return;
         if (!(event.getEntity() instanceof Mob)) return;
+        boolean critical = event.getEntity().getPersistentData().getBoolean(CRITICAL_HIT_TAG);
+        event.getEntity().getPersistentData().remove(CRITICAL_HIT_TAG);
         float damage = event.getAmount();
         if (damage <= 0.0F) return;
-        NetworkHandler.CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> event.getEntity()),
-                new DamageNumberPacket(event.getEntity().getId(), damage));
+        sendCombatResult(event.getEntity(), damage,
+                critical ? DamageNumberPacket.CRITICAL : DamageNumberPacket.NORMAL);
+    }
+
+    private static void sendCombatResult(net.minecraft.world.entity.LivingEntity target, float amount, int resultType) {
+        NetworkHandler.CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> target),
+                new DamageNumberPacket(target.getId(), amount, resultType));
     }
 }
