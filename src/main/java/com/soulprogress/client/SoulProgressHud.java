@@ -54,7 +54,7 @@ public final class SoulProgressHud {
         // Exact supplied image: 2048x705 source, scaled proportionally to 320x110.
         RenderSystem.setShaderTexture(0, FRAME);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        GuiComponent.blit(pose, x, y, 0, 0, WIDTH, HEIGHT, TEXTURE_WIDTH, TEXTURE_HEIGHT);
+        GuiComponent.blit(pose, x, y, WIDTH, HEIGHT, 0, 0, TEXTURE_WIDTH, TEXTURE_HEIGHT, TEXTURE_WIDTH, TEXTURE_HEIGHT);
 
         mc.font.drawShadow(pose, player.getGameProfile().getName(), x + 91, y + 10, 0xFFFFE8C2);
         drawCentered(mc, pose, format(health) + " / " + format(maxHealth), x + 198, y + 29, 0xFFFFFFFF);
