@@ -6,7 +6,6 @@ import com.soulprogress.ClientProgressCache;
 import com.soulprogress.SoulProgress;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiComponent;
-import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
@@ -31,7 +30,8 @@ public final class SoulProgressHud {
     public static void onRenderOverlay(RenderGameOverlayEvent.Post event) {
         if (event.getType() != RenderGameOverlayEvent.ElementType.ALL) return;
         Minecraft mc = Minecraft.getInstance();
-        if (!(mc.player instanceof AbstractClientPlayer player) || mc.options.hideGui) return;
+        if (mc.player == null || mc.options.hideGui) return;
+        net.minecraft.client.player.LocalPlayer player = mc.player;
 
         int x = event.getWindow().getGuiScaledWidth() - WIDTH - 8;
         int y = 8;
