@@ -8,6 +8,8 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
@@ -61,5 +63,16 @@ public class ProgressEvents {
         ServerPlayer player = (ServerPlayer) event.getSource().getEntity();
         int strength = PlayerProgress.get(player).getInt("strength");
         if (strength > 0) event.setAmount(event.getAmount() * (1.0F + strength * 0.01F));
+    }
+
+    /** Broadcasts the final damage actually applied after armor and other mitigation. */
+    @SubscribeEvent
+    public void onPlayerDealsFinalDamage(LivingDamageEvent event) {
+        if (!(event.getSource().getEntity() instanceof ServerPlayer)) return;
+        if (!(event.getEntity() instanceof Mob)) return;
+        float damage = event.getAmount();
+        if (damage <= 0.0F) return;
+        NetworkHandler.CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> event.getEntity()),
+                new DamageNumberPacket(event.getEntity().getId(), damage));
     }
 }
