@@ -33,8 +33,8 @@ public final class SoulProgressHud {
         Player player = minecraft.player;
         if (player == null || minecraft.options.hideGui) return;
 
-        int left = (event.getWindow().getGuiScaledWidth() - PANEL_WIDTH) / 2;
-        int top = event.getWindow().getGuiScaledHeight() - PANEL_HEIGHT - 24;
+        int left = event.getWindow().getGuiScaledWidth() - PANEL_WIDTH - 8;
+        int top = 8;
         drawPanel(event.getMatrixStack(), minecraft, player, left, top);
     }
 
@@ -58,13 +58,14 @@ public final class SoulProgressHud {
                 TEXTURE_WIDTH, TEXTURE_HEIGHT);
 
         String level = String.valueOf(ClientProgressCache.level);
-        drawCentered(minecraft, pose, level, left + 32, top + 35, 0xFFFFE6A6);
+        drawCentered(minecraft, pose, level, left + 73, top + 36, 0xFFFFE6A6);
+        minecraft.font.drawShadow(pose, player.getName().getString(), left + 61, top + 4, 0xFFFFE8C2);
 
-        String hpText = String.format(java.util.Locale.ROOT, "%.0f / %.0f",
+        String hpText = String.format(java.util.Locale.ROOT, "HP %.0f/%.0f",
                 health, maxHealth);
         drawCentered(minecraft, pose, hpText, left + 136, top + 21, 0xFFFFFFFF);
 
-        String xpText = ClientProgressCache.xp + " / " + requiredXp;
+        String xpText = "SOUL XP " + ClientProgressCache.xp + " / " + requiredXp;
         drawCentered(minecraft, pose, xpText, left + 136, top + 54, 0xFFF4E8FF);
     }
 
