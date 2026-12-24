@@ -55,8 +55,8 @@ public final class SoulProgressHud {
                 TEXTURE_WIDTH, TEXTURE_HEIGHT, TEXTURE_WIDTH, TEXTURE_HEIGHT);
 
         // Fill the two long recessed channels, leaving a small inset from the gold edges.
-        drawBar(pose, 70, 19, 173, 15, health / maxHealth, 0xFFE12F2B);
-        drawBar(pose, 69, 46, 173, 15, (float) xp / requiredXp, 0xFF8738C9);
+        drawBar(pose, 77, 22, 158, 9, health / maxHealth, 0xFFE12F2B);
+        drawBar(pose, 77, 49, 158, 9, (float) xp / requiredXp, 0xFF8738C9);
 
         // Draw only the face and hat portions of the skin in the large round portrait.
         RenderSystem.setShaderTexture(0, player.getSkinTextureLocation());
