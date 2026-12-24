@@ -21,10 +21,8 @@ import java.util.Locale;
 public final class SoulProgressHud {
     private static final ResourceLocation FRAME = new ResourceLocation(
             SoulProgress.MOD_ID, "textures/gui/soulprogress_hud.png");
-    private static final int WIDTH = 256;
-    private static final int HEIGHT = 88;
-    private static final int TEXTURE_WIDTH = 256;
-    private static final int TEXTURE_HEIGHT = 88;
+    private static final int WIDTH = 320, HEIGHT = 110;
+    private static final int TEXTURE_WIDTH = 2048, TEXTURE_HEIGHT = 705;
 
     private SoulProgressHud() {}
 
@@ -44,29 +42,24 @@ public final class SoulProgressHud {
         int requiredXp = Math.max(1, ClientProgressCache.requiredXp);
         int xp = Mth.clamp(ClientProgressCache.xp, 0, requiredXp);
 
-        // Fill only the recessed wells; the decorative frame is drawn over them.
-        drawBar(pose, x + 70, y + 22, 165, 13, health / maxHealth, 0xFFE23B32);
-        drawBar(pose, x + 70, y + 49, 165, 13, (float) xp / requiredXp, 0xFF9B55E8);
+        // Live fills are rendered below the ornamental PNG.
+        drawBar(pose, x + 88, y + 28, 215, 15, health / maxHealth, 0xFFE12F2B);
+        drawBar(pose, x + 88, y + 59, 215, 13, (float) xp / requiredXp, 0xFF8738C9);
 
-        // Player skin sits in the round portrait opening. The frame overlays its edges.
+        // Player skin in the large circular portrait opening.
         RenderSystem.setShaderTexture(0, player.getSkinTextureLocation());
-        GuiComponent.blit(pose, x + 12, y + 8, 8, 8, 48, 48, 64, 64);
-        GuiComponent.blit(pose, x + 12, y + 8, 40, 8, 48, 48, 64, 64);
+        GuiComponent.blit(pose, x + 19, y + 20, 8, 8, 55, 49, 64, 64);
+        GuiComponent.blit(pose, x + 19, y + 20, 40, 8, 55, 49, 64, 64);
 
-        // Correct source texture dimensions are essential: the asset is 256x88.
+        // Exact supplied image: 2048x705 source, scaled proportionally to 320x110.
         RenderSystem.setShaderTexture(0, FRAME);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        GuiComponent.blit(pose, x, y, 0, 0, WIDTH, HEIGHT,
-                TEXTURE_WIDTH, TEXTURE_HEIGHT);
+        GuiComponent.blit(pose, x, y, 0, 0, WIDTH, HEIGHT, TEXTURE_WIDTH, TEXTURE_HEIGHT);
 
-        mc.font.drawShadow(pose, player.getGameProfile().getName(), x + 70, y + 8, 0xFFFFE8C2);
-        String hp = "HP " + format(health) + "/" + format(maxHealth);
-        String soulXp = "SOUL XP " + xp + "/" + requiredXp;
-        drawCentered(mc, pose, hp, x + 152, y + 24, 0xFFFFFFFF);
-        drawCentered(mc, pose, soulXp, x + 152, y + 51, 0xFFFFFFFF);
-
-        String level = String.valueOf(ClientProgressCache.level);
-        drawCentered(mc, pose, level, x + 31, y + 62, 0xFFFFFFFF);
+        mc.font.drawShadow(pose, player.getGameProfile().getName(), x + 91, y + 10, 0xFFFFE8C2);
+        drawCentered(mc, pose, format(health) + " / " + format(maxHealth), x + 198, y + 29, 0xFFFFFFFF);
+        drawCentered(mc, pose, xp + " / " + requiredXp, x + 198, y + 60, 0xFFFFFFFF);
+        drawCentered(mc, pose, String.valueOf(ClientProgressCache.level), x + 38, y + 75, 0xFFFFFFFF);
     }
 
     private static void drawBar(PoseStack pose, int x, int y, int width, int height,
