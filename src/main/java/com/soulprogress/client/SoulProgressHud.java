@@ -6,82 +6,81 @@ import com.soulprogress.ClientProgressCache;
 import com.soulprogress.SoulProgress;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** Decorative SoulProgress HUD; all values and bar fills are rendered live. */
+import java.util.Locale;
+
+/** Classic gold-framed HUD. The PNG is decorative; player values are rendered live. */
 @Mod.EventBusSubscriber(modid = SoulProgress.MOD_ID, value = Dist.CLIENT,
         bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class SoulProgressHud {
     private static final ResourceLocation FRAME = new ResourceLocation(
             SoulProgress.MOD_ID, "textures/gui/soulprogress_hud.png");
-    private static final int PANEL_WIDTH = 220;
-    private static final int PANEL_HEIGHT = 80;
-    private static final int TEXTURE_WIDTH = 512;
-    private static final int TEXTURE_HEIGHT = 186;
+    private static final int WIDTH = 192;
+    private static final int HEIGHT = 104;
 
     private SoulProgressHud() {}
 
     @SubscribeEvent
     public static void onRenderOverlay(RenderGameOverlayEvent.Post event) {
         if (event.getType() != RenderGameOverlayEvent.ElementType.ALL) return;
-        Minecraft minecraft = Minecraft.getInstance();
-        Player player = minecraft.player;
-        if (player == null || minecraft.options.hideGui) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (!(mc.player instanceof AbstractClientPlayer player) || mc.options.hideGui) return;
 
-        int left = event.getWindow().getGuiScaledWidth() - PANEL_WIDTH - 8;
-        int top = 8;
-        drawPanel(event.getMatrixStack(), minecraft, player, left, top);
-    }
+        int x = event.getWindow().getGuiScaledWidth() - WIDTH - 8;
+        int y = 8;
+        PoseStack pose = event.getMatrixStack();
 
-    private static void drawPanel(PoseStack pose, Minecraft minecraft, Player player,
-                                  int left, int top) {
-        // Dynamic fills are drawn first so the PNG remains purely decorative.
+        // Portrait inside the round frame.
+        RenderSystem.setShaderTexture(0, player.getSkinTextureLocation());
+        GuiComponent.blit(pose, x + 12, y + 28, 8, 8, 32, 32, 64, 64);
+        GuiComponent.blit(pose, x + 12, y + 28, 40, 8, 32, 32, 64, 64);
+
+        // Draw the live bars inside the two recessed wells.
         float maxHealth = Math.max(1.0F, player.getMaxHealth());
-        float health = Math.max(0.0F, Math.min(maxHealth, player.getHealth()));
-        float healthProgress = health / maxHealth;
+        float health = Mth.clamp(player.getHealth(), 0.0F, maxHealth);
         int requiredXp = Math.max(1, ClientProgressCache.requiredXp);
-        float xpProgress = Math.max(0.0F, Math.min(1.0F,
-                ClientProgressCache.xp / (float) requiredXp));
+        int xp = Mth.clamp(ClientProgressCache.xp, 0, requiredXp);
 
-        drawDynamicBar(pose, left + 59, top + 16, 155, 17,
-                healthProgress, 0xFFE13D38, 0xFF142A3A);
-        drawDynamicBar(pose, left + 59, top + 49, 155, 17,
-                xpProgress, 0xFF9B55E8, 0xFF14243A);
+        drawBar(pose, x + 77, y + 30, 96, 11, health / maxHealth,
+                0xFFE43D36, "HP " + format(health) + "/" + format(maxHealth));
+        drawBar(pose, x + 77, y + 61, 96, 11, (float) xp / requiredXp,
+                0xFF9B55E8, "SOUL XP " + xp + "/" + requiredXp);
 
+        // The frame is drawn last to preserve its gold bevel and circular portrait border.
         RenderSystem.setShaderTexture(0, FRAME);
-        GuiComponent.blit(pose, left, top, 0, 0, PANEL_WIDTH, PANEL_HEIGHT,
-                TEXTURE_WIDTH, TEXTURE_HEIGHT);
+        GuiComponent.blit(pose, x, y, 0, 0, WIDTH, HEIGHT, WIDTH, HEIGHT);
 
+        // Repaint portrait over the transparent center of the frame.
+        RenderSystem.setShaderTexture(0, player.getSkinTextureLocation());
+        GuiComponent.blit(pose, x + 12, y + 28, 8, 8, 32, 32, 64, 64);
+        GuiComponent.blit(pose, x + 12, y + 28, 40, 8, 32, 32, 64, 64);
+
+        mc.font.drawShadow(pose, player.getGameProfile().getName(), x + 77, y + 10, 0xFFFFE8C2);
         String level = String.valueOf(ClientProgressCache.level);
-        drawCentered(minecraft, pose, level, left + 73, top + 36, 0xFFFFE6A6);
-        minecraft.font.drawShadow(pose, player.getName().getString(), left + 61, top + 4, 0xFFFFE8C2);
-
-        String hpText = String.format(java.util.Locale.ROOT, "HP %.0f/%.0f",
-                health, maxHealth);
-        drawCentered(minecraft, pose, hpText, left + 136, top + 21, 0xFFFFFFFF);
-
-        String xpText = "SOUL XP " + ClientProgressCache.xp + " / " + requiredXp;
-        drawCentered(minecraft, pose, xpText, left + 136, top + 54, 0xFFF4E8FF);
+        mc.font.drawShadow(pose, level, x + 33 - mc.font.width(level) / 2.0F, y + 82, 0xFFFFFFFF);
+        mc.font.drawShadow(pose, "УРОВЕНЬ", x + 76, y + 82, 0xFFFFD477);
     }
 
-    private static void drawDynamicBar(PoseStack pose, int x, int y, int width, int height,
-                                       float progress, int fill, int empty) {
-        GuiComponent.fill(pose, x, y, x + width, y + height, empty);
-        int filled = Math.max(0, Math.min(width, Math.round(width * progress)));
+    private static void drawBar(PoseStack pose, int x, int y, int width, int height,
+                                float progress, int color, String label) {
+        GuiComponent.fill(pose, x, y, x + width, y + height, 0xE909101A);
+        int filled = Mth.clamp(Math.round(width * progress), 0, width);
         if (filled > 0) {
-            GuiComponent.fill(pose, x, y, x + filled, y + height, fill);
+            GuiComponent.fill(pose, x, y, x + filled, y + height, color);
             GuiComponent.fill(pose, x, y, x + filled, y + 2, 0x55FFFFFF);
         }
+        Minecraft.getInstance().font.drawShadow(pose, label,
+                x + 2, y + 1, 0xFFFFFFFF);
     }
 
-    private static void drawCentered(Minecraft minecraft, PoseStack pose, String value,
-                                     int centerX, int y, int color) {
-        minecraft.font.drawShadow(pose, value,
-                centerX - minecraft.font.width(value) / 2.0F, y, color);
+    private static String format(float value) {
+        return String.format(Locale.ROOT, "%.0f", value);
     }
 }
