@@ -36,8 +36,9 @@ public class ProgressScreen extends Screen {
         addRenderableWidget(new FantasyButton(left + (int)(392 * UI_SCALE), top + (int)(20 * UI_SCALE),
                 (int)(24 * UI_SCALE), (int)(24 * UI_SCALE),
                 new TextComponent("X"), button -> onClose()));
-        addRenderableWidget(new FantasyButton(left + (int)(180 * UI_SCALE), top + (int)(246 * UI_SCALE),
-                (int)(80 * UI_SCALE), (int)(24 * UI_SCALE),
+        // Match the wide recessed plaque at the bottom-center of the PNG frame.
+        addRenderableWidget(new FantasyButton(left + (int)(164 * UI_SCALE), top + (int)(238 * UI_SCALE),
+                (int)(112 * UI_SCALE), (int)(22 * UI_SCALE),
                 new TextComponent("Подтвердить"), button -> {
                     for (int id = 0; id < pending.length; id++) {
                         for (int i = 0; i < pending[id]; i++) {
