@@ -23,6 +23,8 @@ public final class NetworkHandler {
                 AllocateAttributePacket::encode, AllocateAttributePacket::decode, AllocateAttributePacket::handle);
         CHANNEL.registerMessage(packetId++, RequestProgressPacket.class,
                 RequestProgressPacket::encode, RequestProgressPacket::decode, RequestProgressPacket::handle);
+        CHANNEL.registerMessage(packetId++, DamageNumberPacket.class,
+                DamageNumberPacket::encode, DamageNumberPacket::decode, DamageNumberPacket::handle);
     }
 
     public static void sync(ServerPlayer player) {
