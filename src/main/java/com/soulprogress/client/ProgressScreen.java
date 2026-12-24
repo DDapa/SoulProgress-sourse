@@ -8,6 +8,7 @@ import com.soulprogress.NetworkHandler;
 import com.soulprogress.RequestProgressPacket;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.resources.ResourceLocation;
@@ -32,10 +33,10 @@ public class ProgressScreen extends Screen {
         NetworkHandler.CHANNEL.sendToServer(new RequestProgressPacket());
         for (int id = 0; id < 4; id++) addAttributeButton(left, top, id);
         // Widgets render in screen coordinates, so their sizes must use the same UI scale as the texture.
-        addRenderableWidget(new Button(left + (int)(392 * UI_SCALE), top + (int)(20 * UI_SCALE),
+        addRenderableWidget(new FantasyButton(left + (int)(392 * UI_SCALE), top + (int)(20 * UI_SCALE),
                 (int)(24 * UI_SCALE), (int)(24 * UI_SCALE),
                 new TextComponent("X"), button -> onClose()));
-        addRenderableWidget(new Button(left + (int)(180 * UI_SCALE), top + (int)(246 * UI_SCALE),
+        addRenderableWidget(new FantasyButton(left + (int)(180 * UI_SCALE), top + (int)(246 * UI_SCALE),
                 (int)(80 * UI_SCALE), (int)(24 * UI_SCALE),
                 new TextComponent("Подтвердить"), button -> {
                     for (int id = 0; id < pending.length; id++) {
@@ -50,7 +51,7 @@ public class ProgressScreen extends Screen {
 
     private void addAttributeButton(int left, int top, int id) {
         int y = top + (int)((64 + id * 43) * UI_SCALE);
-        addRenderableWidget(new Button(left + (int)(374 * UI_SCALE), y,
+        addRenderableWidget(new FantasyButton(left + (int)(374 * UI_SCALE), y,
                 (int)(24 * UI_SCALE), (int)(23 * UI_SCALE), new TextComponent("+"), button -> {
             int used = pending[0] + pending[1] + pending[2] + pending[3];
             if (used < ClientProgressCache.points) pending[id]++;
@@ -129,6 +130,32 @@ public class ProgressScreen extends Screen {
 
     private void drawRightAligned(PoseStack pose, String text, int right, int y, int color) {
         drawString(pose, this.font, text, right - this.font.width(text), y, color);
+    }
+
+    /** Custom gold-and-sapphire button skin matching the menu frame. */
+    private static class FantasyButton extends Button {
+        FantasyButton(int x, int y, int width, int height, net.minecraft.network.chat.Component message, OnPress onPress) {
+            super(x, y, width, height, message, onPress);
+        }
+
+        @Override
+        public void renderButton(PoseStack pose, int mouseX, int mouseY, float partialTick) {
+            boolean hovered = this.isHoveredOrFocused();
+            int outer = !this.active ? 0xFF66502B : hovered ? 0xFFFFE18A : 0xFFB87924;
+            int edge = !this.active ? 0xFF403A32 : hovered ? 0xFFFFF0B0 : 0xFFFFC34D;
+            int face = !this.active ? 0xFF182334 : hovered ? 0xFF17436A : 0xFF0B2542;
+            int highlight = hovered ? 0xFF4A83A8 : 0xFF244C70;
+
+            GuiComponent.fill(pose, this.x, this.y, this.x + this.width, this.y + this.height, outer);
+            GuiComponent.fill(pose, this.x + 1, this.y + 1, this.x + this.width - 1, this.y + this.height - 1, edge);
+            GuiComponent.fill(pose, this.x + 2, this.y + 2, this.x + this.width - 2, this.y + this.height - 2, face);
+            GuiComponent.fill(pose, this.x + 3, this.y + 3, this.x + this.width - 3, this.y + 4, highlight);
+            GuiComponent.fill(pose, this.x + 3, this.y + this.height - 4, this.x + this.width - 3, this.y + this.height - 3, 0xAA050D19);
+
+            int textColor = !this.active ? 0xFF9A927F : hovered ? 0xFFFFFFD0 : 0xFFFFD978;
+            drawCenteredString(pose, Minecraft.getInstance().font, this.getMessage(),
+                    this.x + this.width / 2, this.y + (this.height - 8) / 2, textColor);
+        }
     }
 
     @Override
