@@ -68,23 +68,23 @@ public class ProgressScreen extends Screen {
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         blit(pose, 0, 0, PANEL_WIDTH, PANEL_HEIGHT, 0, 0, 256, 171, 256, 171);
 
-        drawCenteredString(pose, this.font, "ХАРАКТЕРИСТИКИ", 220, 12, 0xFFFFE08A);
-        drawCenteredString(pose, this.font, "ГЕРОЙ", 98, 147, 0xFFFFD477);
+        drawCenteredString(pose, this.font, "✦ ХАРАКТЕРИСТИКИ ✦", 220, 25, 0xFFFFE08A);
+        String playerName = this.minecraft != null && this.minecraft.player != null\n                ? this.minecraft.player.getName().getString() : "Игрок";\n        drawCenteredString(pose, this.font, playerName, 98, 147, 0xFFFFD477);
         drawCenteredString(pose, this.font, "Уровень", 98, 166, 0xFFF0E6D2);
         drawCenteredString(pose, this.font, String.valueOf(ClientProgressCache.level), 98, 184, 0xFFFFE6A6);
         drawCenteredString(pose, this.font, "Soul XP", 98, 204, 0xFFE5D9F5);
         drawCenteredString(pose, this.font, ClientProgressCache.xp + " / " + ClientProgressCache.requiredXp, 98, 218, 0xFFFFFFFF);
         drawBar(pose, 48, 235, 100, 7, ClientProgressCache.xp, ClientProgressCache.requiredXp, 0xFF9A64D5);
         int remaining = Math.max(0, ClientProgressCache.points - pending[0] - pending[1] - pending[2] - pending[3]);
-        drawCenteredString(pose, this.font, "Свободные очки: " + remaining, 98, 249, 0xFFFFD84D);
-        drawCenteredString(pose, this.font, "За каждый уровень получай 5 очков", 98, 270, 0xFFE5EAF4);
+        drawCenteredString(pose, this.font, "Свободные очки: " + remaining, 98, 239, 0xFFFFE7A0);
+        drawCenteredString(pose, this.font, "За уровень: +5 очков", 98, 258, 0xFFE5EAF4);
 
         drawString(pose, this.font, "ТВОИ СПОСОБНОСТИ", 205, 43, 0xFFFFD477);
         drawRightAligned(pose, "УРОВЕНЬ", 365, 43, 0xFFBFD8F5);
         drawAttribute(pose, 0, 0, 0, "Сила", ClientProgressCache.strength + pending[0], "Увеличивает физический урон", "+1% урона за очко", 0xFFB94D43);
-        drawAttribute(pose, 0, 0, 1, "Выносливость", ClientProgressCache.endurance + pending[1], "Повышает максимальное здоровье", "+1% здоровья за очко", 0xFF55A65D);
-        drawAttribute(pose, 0, 0, 2, "Ловкость", ClientProgressCache.agility + pending[2], "Ускоряет передвижение персонажа", "+0,5% скорости за очко", 0xFF4B91D0);
-        drawAttribute(pose, 0, 0, 3, "Интеллект", ClientProgressCache.intelligence + pending[3], "Основа будущих магических умений", "Магические бонусы появятся позже", 0xFF9C65C8);
+        drawAttribute(pose, 0, 0, 1, "Выносливость", ClientProgressCache.endurance + pending[1], "Увеличивает запас здоровья", "+1% здоровья за очко", 0xFF55A65D);
+        drawAttribute(pose, 0, 0, 2, "Ловкость", ClientProgressCache.agility + pending[2], "Ускоряет передвижение", "+0,5% скорости за очко", 0xFF4B91D0);
+        drawAttribute(pose, 0, 0, 3, "Интеллект", ClientProgressCache.intelligence + pending[3], "Основа будущей магии", "Магические бонусы появятся позже", 0xFF9C65C8);
         pose.popPose();
         super.render(pose, mouseX, mouseY, partialTick);
     }
