@@ -31,9 +31,12 @@ public class ProgressScreen extends Screen {
         int top = (this.height - scaledHeight) / 2;
         NetworkHandler.CHANNEL.sendToServer(new RequestProgressPacket());
         for (int id = 0; id < 4; id++) addAttributeButton(left, top, id);
-        addRenderableWidget(new Button(left + (int)(394 * UI_SCALE), top + (int)(26 * UI_SCALE), 24, 24,
+        // Widgets render in screen coordinates, so their sizes must use the same UI scale as the texture.
+        addRenderableWidget(new Button(left + (int)(392 * UI_SCALE), top + (int)(20 * UI_SCALE),
+                (int)(24 * UI_SCALE), (int)(24 * UI_SCALE),
                 new TextComponent("X"), button -> onClose()));
-        addRenderableWidget(new Button(left + (int)(180 * UI_SCALE), top + (int)(242 * UI_SCALE), 80, 24,
+        addRenderableWidget(new Button(left + (int)(180 * UI_SCALE), top + (int)(246 * UI_SCALE),
+                (int)(80 * UI_SCALE), (int)(24 * UI_SCALE),
                 new TextComponent("Подтвердить"), button -> {
                     for (int id = 0; id < pending.length; id++) {
                         for (int i = 0; i < pending[id]; i++) {
@@ -47,7 +50,8 @@ public class ProgressScreen extends Screen {
 
     private void addAttributeButton(int left, int top, int id) {
         int y = top + (int)((64 + id * 43) * UI_SCALE);
-        addRenderableWidget(new Button(left + (int)(374 * UI_SCALE), y, 24, 23, new TextComponent("+"), button -> {
+        addRenderableWidget(new Button(left + (int)(374 * UI_SCALE), y,
+                (int)(24 * UI_SCALE), (int)(23 * UI_SCALE), new TextComponent("+"), button -> {
             int used = pending[0] + pending[1] + pending[2] + pending[3];
             if (used < ClientProgressCache.points) pending[id]++;
         }));
