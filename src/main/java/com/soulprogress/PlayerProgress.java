@@ -43,12 +43,27 @@ public final class PlayerProgress {
     public static void addXp(Player player, int amount) {
         if (amount <= 0) return;
         CompoundTag data = get(player);
-        data.putInt("xp", data.getInt("xp") + amount);
-        while (data.getInt("xp") >= requiredXp(data.getInt("level"))) {
-            data.putInt("xp", data.getInt("xp") - requiredXp(data.getInt("level")));
+        long totalXp = (long) data.getInt("xp") + amount;
+        while (data.getInt("level") < Integer.MAX_VALUE - 1
+                && totalXp >= requiredXp(data.getInt("level"))) {
+            totalXp -= requiredXp(data.getInt("level"));
             data.putInt("level", data.getInt("level") + 1);
-            data.putInt("points", data.getInt("points") + SoulConfig.POINTS_PER_LEVEL.get());
+            data.putInt("points", (int) Math.min(Integer.MAX_VALUE,
+                    (long) data.getInt("points") + SoulConfig.POINTS_PER_LEVEL.get()));
         }
+        data.putInt("xp", (int) Math.min(Integer.MAX_VALUE, totalXp));
+        sync(player);
+    }
+
+    /** Grants whole SoulProgress levels and the configured attribute points for each level. */
+    public static void addLevels(ServerPlayer player, int amount) {
+        if (amount <= 0) return;
+        CompoundTag data = get(player);
+        int actual = Math.min(amount, Integer.MAX_VALUE - data.getInt("level"));
+        if (actual <= 0) return;
+        data.putInt("level", data.getInt("level") + actual);
+        data.putInt("points", (int) Math.min(Integer.MAX_VALUE,
+                (long) data.getInt("points") + (long) actual * SoulConfig.POINTS_PER_LEVEL.get()));
         sync(player);
     }
 
