@@ -21,8 +21,8 @@ public final class SoulProgressHud {
             SoulProgress.MOD_ID, "textures/gui/soulprogress_hud.png");
     private static final int PANEL_WIDTH = 220;
     private static final int PANEL_HEIGHT = 80;
-    private static final int TEXTURE_WIDTH = 2087;
-    private static final int TEXTURE_HEIGHT = 754;
+    private static final int TEXTURE_WIDTH = 512;
+    private static final int TEXTURE_HEIGHT = 186;
 
     private SoulProgressHud() {}
 
@@ -48,9 +48,9 @@ public final class SoulProgressHud {
         float xpProgress = Math.max(0.0F, Math.min(1.0F,
                 ClientProgressCache.xp / (float) requiredXp));
 
-        drawDynamicBar(pose, left + 65, top + 24, 130, 10,
+        drawDynamicBar(pose, left + 59, top + 16, 155, 17,
                 healthProgress, 0xFFE13D38, 0xFF142A3A);
-        drawDynamicBar(pose, left + 65, top + 43, 130, 10,
+        drawDynamicBar(pose, left + 59, top + 49, 155, 17,
                 xpProgress, 0xFF9B55E8, 0xFF14243A);
 
         RenderSystem.setShaderTexture(0, FRAME);
@@ -58,14 +58,14 @@ public final class SoulProgressHud {
                 TEXTURE_WIDTH, TEXTURE_HEIGHT);
 
         String level = String.valueOf(ClientProgressCache.level);
-        drawCentered(minecraft, pose, level, left + 26, top + 34, 0xFFFFE6A6);
+        drawCentered(minecraft, pose, level, left + 32, top + 35, 0xFFFFE6A6);
 
         String hpText = String.format(java.util.Locale.ROOT, "%.0f / %.0f",
                 health, maxHealth);
-        drawCentered(minecraft, pose, hpText, left + 130, top + 25, 0xFFFFFFFF);
+        drawCentered(minecraft, pose, hpText, left + 136, top + 21, 0xFFFFFFFF);
 
         String xpText = ClientProgressCache.xp + " / " + requiredXp;
-        drawCentered(minecraft, pose, xpText, left + 130, top + 44, 0xFFF4E8FF);
+        drawCentered(minecraft, pose, xpText, left + 136, top + 54, 0xFFF4E8FF);
     }
 
     private static void drawDynamicBar(PoseStack pose, int x, int y, int width, int height,
