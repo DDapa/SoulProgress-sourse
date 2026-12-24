@@ -64,10 +64,11 @@ public class ProgressEvents {
         if (!(event.getEntity() instanceof Mob)) return;
 
         ServerPlayer player = (ServerPlayer) event.getSource().getEntity();
+        Mob target = (Mob) event.getEntity();
         float roll = player.getRandom().nextFloat() * 100.0F;
         if (roll >= SoulConfig.HIT_CHANCE.get()) {
             event.setCanceled(true);
-            sendCombatResult(event.getEntity(), 0.0F, DamageNumberPacket.MISS);
+            sendCombatResult(target, 0.0F, DamageNumberPacket.MISS);
             return;
         }
 
@@ -75,7 +76,7 @@ public class ProgressEvents {
         float damage = event.getAmount() * (1.0F + strength * 0.01F);
         if (player.getRandom().nextFloat() * 100.0F < SoulConfig.CRITICAL_CHANCE.get()) {
             damage *= SoulConfig.CRITICAL_MULTIPLIER.get().floatValue();
-            event.getEntity().getPersistentData().putBoolean(CRITICAL_HIT_TAG, true);
+            target.getPersistentData().putBoolean(CRITICAL_HIT_TAG, true);
         }
         event.setAmount(damage);
     }
@@ -85,15 +86,16 @@ public class ProgressEvents {
     public void onPlayerDealsFinalDamage(LivingDamageEvent event) {
         if (!(event.getSource().getEntity() instanceof ServerPlayer)) return;
         if (!(event.getEntity() instanceof Mob)) return;
-        boolean critical = event.getEntity().getPersistentData().getBoolean(CRITICAL_HIT_TAG);
-        event.getEntity().getPersistentData().remove(CRITICAL_HIT_TAG);
+        Mob target = (Mob) event.getEntity();
+        boolean critical = target.getPersistentData().getBoolean(CRITICAL_HIT_TAG);
+        target.getPersistentData().remove(CRITICAL_HIT_TAG);
         float damage = event.getAmount();
         if (damage <= 0.0F) return;
-        sendCombatResult(event.getEntity(), damage,
+        sendCombatResult(target, damage,
                 critical ? DamageNumberPacket.CRITICAL : DamageNumberPacket.NORMAL);
     }
 
-    private static void sendCombatResult(net.minecraft.world.entity.LivingEntity target, float amount, int resultType) {
+    private static void sendCombatResult(Mob target, float amount, int resultType) {
         NetworkHandler.CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> target),
                 new DamageNumberPacket(target.getId(), amount, resultType));
     }
