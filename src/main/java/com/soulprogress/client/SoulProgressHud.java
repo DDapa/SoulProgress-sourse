@@ -22,9 +22,9 @@ public final class SoulProgressHud {
     private static final ResourceLocation FRAME = new ResourceLocation(
             SoulProgress.MOD_ID, "textures/gui/soulprogress_hud.png");
 
-    // Compact top-left HUD; source art keeps its original 2048:705 aspect ratio.
-    private static final int WIDTH = 256;
-    private static final int HEIGHT = 88;
+    private static final float HUD_SCALE = 0.70F;
+    private static final int BASE_WIDTH = 256;
+    private static final int BASE_HEIGHT = 88;
     private static final int TEXTURE_WIDTH = 2048;
     private static final int TEXTURE_HEIGHT = 705;
 
@@ -38,45 +38,50 @@ public final class SoulProgressHud {
 
         LocalPlayer player = mc.player;
         PoseStack pose = event.getMatrixStack();
-        int x = 6;
-        int y = 6;
 
         float maxHealth = Math.max(1.0F, player.getMaxHealth());
         float health = Mth.clamp(player.getHealth(), 0.0F, maxHealth);
         int requiredXp = Math.max(1, ClientProgressCache.requiredXp);
         int xp = Mth.clamp(ClientProgressCache.xp, 0, requiredXp);
 
-        // Draw the complete frame first, then draw live bars and player data over it.
+        pose.pushPose();
+        pose.translate(6.0D, 6.0D, 0.0D);
+        pose.scale(HUD_SCALE, HUD_SCALE, 1.0F);
+
+        // Render the complete supplied frame at its native design ratio.
         RenderSystem.setShaderTexture(0, FRAME);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        GuiComponent.blit(pose, x, y, WIDTH, HEIGHT, 0, 0,
+        GuiComponent.blit(pose, 0, 0, BASE_WIDTH, BASE_HEIGHT, 0, 0,
                 TEXTURE_WIDTH, TEXTURE_HEIGHT, TEXTURE_WIDTH, TEXTURE_HEIGHT);
 
-        // Inner channels of the two ornamental bars.
-        drawBar(pose, x + 72, y + 23, 174, 11, health / maxHealth, 0xFFE12F2B);
-        drawBar(pose, x + 72, y + 51, 174, 10, (float) xp / requiredXp, 0xFF8738C9);
+        // Fill the two long recessed channels, leaving a small inset from the gold edges.
+        drawBar(pose, 70, 19, 173, 15, health / maxHealth, 0xFFE12F2B);
+        drawBar(pose, 69, 46, 173, 15, (float) xp / requiredXp, 0xFF8738C9);
 
-        // Player face, clipped visually to the portrait medallion.
+        // Draw only the face and hat portions of the skin in the large round portrait.
         RenderSystem.setShaderTexture(0, player.getSkinTextureLocation());
-        GuiComponent.blit(pose, x + 28, y + 18, 8, 8, 34, 34, 64, 64);
+        GuiComponent.blit(pose, 15, 13, 8, 8, 34, 34, 64, 64);
+        GuiComponent.blit(pose, 15, 13, 40, 8, 34, 34, 64, 64);
 
-        // Text is drawn last so it stays legible above the fills and frame.
-        mc.font.drawShadow(pose, player.getGameProfile().getName(),
-                x + 92, y + 9, 0xFFFFE8C2);
+        // Labels are positioned inside the matching areas and rendered above the bars.
+        mc.font.drawShadow(pose, player.getGameProfile().getName(), 72, 8, 0xFFFFE8C2);
         drawCentered(mc, pose, format(health) + " / " + format(maxHealth),
-                x + 160, y + 23, 0xFFFFFFFF);
+                157, 21, 0xFFFFFFFF);
         drawCentered(mc, pose, xp + " / " + requiredXp,
-                x + 160, y + 50, 0xFFFFFFFF);
+                157, 48, 0xFFFFFFFF);
         drawCentered(mc, pose, String.valueOf(ClientProgressCache.level),
-                x + 59, y + 70, 0xFFFFFFFF);
+                31, 62, 0xFFFFFFFF);
+
+        pose.popPose();
     }
 
     private static void drawBar(PoseStack pose, int x, int y, int width, int height,
                                 float progress, int color) {
         int filled = Mth.clamp(Math.round(width * progress), 0, width);
-        if (filled <= 0) return;
-        GuiComponent.fill(pose, x, y, x + filled, y + height, color);
-        GuiComponent.fill(pose, x, y, x + filled, y + 2, 0x55FFFFFF);
+        if (filled > 0) {
+            GuiComponent.fill(pose, x, y, x + filled, y + height, color);
+            GuiComponent.fill(pose, x, y, x + filled, y + 2, 0x55FFFFFF);
+        }
     }
 
     private static void drawCentered(Minecraft mc, PoseStack pose, String value,
