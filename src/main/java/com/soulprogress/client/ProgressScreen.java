@@ -69,7 +69,9 @@ public class ProgressScreen extends Screen {
         blit(pose, 0, 0, PANEL_WIDTH, PANEL_HEIGHT, 0, 0, 256, 171, 256, 171);
 
         drawCenteredString(pose, this.font, "✦ ХАРАКТЕРИСТИКИ ✦", 220, 25, 0xFFFFE08A);
-        String playerName = this.minecraft != null && this.minecraft.player != null\n                ? this.minecraft.player.getName().getString() : "Игрок";\n        drawCenteredString(pose, this.font, playerName, 98, 147, 0xFFFFD477);
+        String playerName = this.minecraft != null && this.minecraft.player != null
+                ? this.minecraft.player.getName().getString() : "Игрок";
+        drawCenteredString(pose, this.font, playerName, 98, 147, 0xFFFFD477);
         drawCenteredString(pose, this.font, "Уровень", 98, 166, 0xFFF0E6D2);
         drawCenteredString(pose, this.font, String.valueOf(ClientProgressCache.level), 98, 184, 0xFFFFE6A6);
         drawCenteredString(pose, this.font, "Soul XP", 98, 204, 0xFFE5D9F5);
