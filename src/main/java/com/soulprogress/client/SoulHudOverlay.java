@@ -15,7 +15,6 @@ import net.minecraftforge.fml.common.Mod;
 
 import java.util.Locale;
 
-@Mod.EventBusSubscriber(modid = SoulProgress.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class SoulHudOverlay {
     private static final int X = 8;
     private static final int Y = 8;
