@@ -95,6 +95,7 @@ public class ProgressScreen extends Screen {
         drawAttribute(pose, 0, 0, 3, "Интеллект", ClientProgressCache.intelligence + pending[3], "Основа будущей магии", "Магические бонусы появятся позже", 0xFF9C65C8);
         pose.popPose();
         super.render(pose, mouseX, mouseY, partialTick);
+        renderAttributeTooltip(pose, mouseX, mouseY, screenLeft, screenTop);
     }
 
     private void drawAttribute(PoseStack pose, int left, int top, int id, String name,
@@ -119,6 +120,84 @@ public class ProgressScreen extends Screen {
         GuiComponent.fill(pose, x + 2, y + 1, x + 9, y + 3, 0x88FFFFFF);
         drawCenteredString(pose, this.font, glyphs[id], x + 9, y + 4, 0xFFFFF2D0);
     }
+    /** Displays live stats when hovering an attribute icon; pending points are included. */
+    private void renderAttributeTooltip(PoseStack pose, int mouseX, int mouseY, int screenLeft, int screenTop) {
+        int hovered = -1;
+        for (int id = 0; id < 4; id++) {
+            int iconX = screenLeft + (int)(160 * UI_SCALE);
+            int iconY = screenTop + (int)((60 + id * 43) * UI_SCALE);
+            int iconSize = (int)(28 * UI_SCALE);
+            if (mouseX >= iconX && mouseX < iconX + iconSize
+                    && mouseY >= iconY && mouseY < iconY + iconSize) {
+                hovered = id;
+                break;
+            }
+        }
+        if (hovered < 0 || this.minecraft == null || this.minecraft.player == null) return;
+
+        net.minecraft.world.entity.player.Player player = this.minecraft.player;
+        java.util.List<String> lines = new java.util.ArrayList<>();
+        int strength = ClientProgressCache.strength + pending[0];
+        int agility = ClientProgressCache.agility + pending[2];
+        int endurance = ClientProgressCache.endurance + pending[1];
+        int intelligence = ClientProgressCache.intelligence + pending[3];
+
+        switch (hovered) {
+            case 0: {
+                double multiplier = 1.0D + strength * 0.01D;
+                double bareHandDamage = multiplier;
+                double heldDamage = player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE).getValue() * multiplier;
+                lines.add("Текущий физический урон");
+                lines.add(String.format(java.util.Locale.ROOT, "Без оружия: %.1f", bareHandDamage));
+                lines.add(String.format(java.util.Locale.ROOT, "С предметом в руке: %.1f", heldDamage));
+                lines.add(String.format(java.util.Locale.ROOT, "Бонус Силы: +%d%%", strength));
+                lines.add("Итог зависит от брони цели и критов.");
+                break;
+            }
+            case 1: {
+                double maxHealth = player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).getBaseValue()
+                        * (1.0D + endurance * 0.01D);
+                lines.add("Запас здоровья");
+                lines.add(String.format(java.util.Locale.ROOT, "Максимум: %.1f HP", maxHealth));
+                lines.add(String.format(java.util.Locale.ROOT, "Бонус Выносливости: +%d%%", endurance));
+                lines.add(String.format(java.util.Locale.ROOT, "Сейчас: %.1f HP", player.getHealth()));
+                break;
+            }
+            case 2: {
+                double baseSpeed = player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).getBaseValue();
+                double effectiveSpeed = baseSpeed * (1.0D + agility * 0.005D);
+                lines.add("Скорость передвижения");
+                lines.add(String.format(java.util.Locale.ROOT, "Базовая: %.4f", baseSpeed));
+                lines.add(String.format(java.util.Locale.ROOT, "С бонусом: %.4f", effectiveSpeed));
+                lines.add(String.format(java.util.Locale.ROOT, "Бонус Ловкости: +%.1f%%", agility * 0.5D));
+                break;
+            }
+            case 3:
+                lines.add("Интеллект: " + intelligence);
+                lines.add("Магические бонусы появятся");
+                lines.add("в будущих обновлениях.");
+                break;
+            default:
+                return;
+        }
+
+        int width = 0;
+        for (String line : lines) width = Math.max(width, this.font.width(line));
+        width += 12;
+        int height = lines.size() * 11 + 8;
+        int x = Math.max(4, Math.min(mouseX + 12, this.width - width - 4));
+        int y = Math.max(4, Math.min(mouseY + 10, this.height - height - 4));
+        GuiComponent.fill(pose, x, y, x + width, y + height, 0xF0081930);
+        GuiComponent.fill(pose, x, y, x + width, y + 1, 0xFFFFD477);
+        GuiComponent.fill(pose, x, y + height - 1, x + width, y + height, 0xFFB87924);
+        GuiComponent.fill(pose, x, y, x + 1, y + height, 0xFFB87924);
+        GuiComponent.fill(pose, x + width - 1, y, x + width, y + height, 0xFFB87924);
+        for (int i = 0; i < lines.size(); i++) {
+            drawString(pose, this.font, lines.get(i), x + 6, y + 5 + i * 11,
+                    i == 0 ? 0xFFFFD477 : 0xFFF0F4FA);
+        }
+    }
+
     private void drawBar(PoseStack pose, int x, int y, int width, int height,
                          int value, int max, int color) {
         GuiComponent.fill(pose, x, y, x + width, y + height, 0xFF090D14);
