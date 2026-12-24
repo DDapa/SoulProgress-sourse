@@ -23,20 +23,22 @@ public final class SoulProgressCommands {
                                 .then(Commands.argument("amount", IntegerArgumentType.integer(1))
                                         .executes(context -> {
                                             ServerPlayer target = EntityArgument.getPlayer(context, "player");
-                                            int amount = IntegerArgumentType.getInteger(context, "amount");
-                                            int before = PlayerProgress.get(target).getInt("level");
-                                            PlayerProgress.addLevels(target, amount);
-                                            int granted = PlayerProgress.get(target).getInt("level") - before;
-                                            if (granted <= 0) {
+                                            int requestedLevel = IntegerArgumentType.getInteger(context, "amount");
+                                            int previousLevel = PlayerProgress.get(target).getInt("level");
+                                            if (!PlayerProgress.setLevel(target, requestedLevel)) {
                                                 context.getSource().sendFailure(new TextComponent(
-                                                        "Не удалось увеличить уровень: достигнут предел."));
+                                                        "Уровень должен быть не меньше 1."));
                                                 return 0;
                                             }
-                                            long points = (long) granted * SoulConfig.POINTS_PER_LEVEL.get();
+                                            String detail = requestedLevel < previousLevel
+                                                    ? " Характеристики сброшены, очки возвращены для повторного распределения."
+                                                    : requestedLevel > previousLevel
+                                                    ? " Начислены очки за новые уровни."
+                                                    : " Уровень не изменился.";
                                             context.getSource().sendSuccess(new TextComponent(
-                                                    "Игроку " + target.getGameProfile().getName()
-                                                            + " добавлено уровней SoulProgress: " + granted
-                                                            + ". Начислено очков характеристик: " + points + "."),
+                                                    "Уровень SoulProgress игрока " + target.getGameProfile().getName()
+                                                            + " изменён: " + previousLevel + " → " + requestedLevel + "."
+                                                            + detail),
                                                     true);
                                             return 1;
                                         })))));
