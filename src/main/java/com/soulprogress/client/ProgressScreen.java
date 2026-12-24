@@ -61,7 +61,6 @@ public class ProgressScreen extends Screen {
 
     @Override
     public void render(PoseStack pose, int mouseX, int mouseY, float partialTick) {
-        GuiComponent.fill(pose, 0, 0, this.width, this.height, 0xFF080D18);
         int scaledWidth = (int) (PANEL_WIDTH * UI_SCALE);
         int scaledHeight = (int) (PANEL_HEIGHT * UI_SCALE);
         int screenLeft = (this.width - scaledWidth) / 2;
