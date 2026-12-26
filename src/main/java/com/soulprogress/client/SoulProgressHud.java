@@ -78,7 +78,7 @@ public final class SoulProgressHud {
         int centerX = screenWidth / 2;
 
         pose.pushPose();
-        pose.translate(centerX, screenHeight - 55.0D, 0.0D);
+        // Bring the custom panel closer to the vanilla hotbar while preserving a small gap.\n        pose.translate(centerX, screenHeight - 44.0D, 0.0D);
         pose.scale(UI_SCALE, UI_SCALE, 1.0F);
 
         // XP progression sits above the three dedicated ability cells.
