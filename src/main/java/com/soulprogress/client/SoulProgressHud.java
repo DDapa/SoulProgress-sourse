@@ -1,11 +1,13 @@
 package com.soulprogress.client;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.soulprogress.ClientProgressCache;
 import com.soulprogress.SoulProgress;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
@@ -23,7 +25,12 @@ public final class SoulProgressHud {
     // 26 logical pixels at UI_SCALE 0.78 render as ~20 GUI pixels, matching vanilla slots.
     private static final int SLOT_SIZE = 26;
     private static final int SLOT_GAP = 4;
-    private static final int GROUP_WIDTH = BAR_WIDTH * 2 + 3 * SLOT_SIZE + 2 * SLOT_GAP + 18;
+    private static final ResourceLocation XP_FRAME =
+            new ResourceLocation(SoulProgress.MOD_ID, "textures/gui/soulprogress_xp_frame.png");
+    private static final int XP_TEXTURE_WIDTH = 512;
+    private static final int XP_TEXTURE_HEIGHT = 158;
+    private static final int XP_FRAME_WIDTH = 420;
+    private static final int XP_FRAME_HEIGHT = 130;
 
     private static float shownHealth = -1.0F;
     private static float shownXp = -1.0F;
@@ -68,6 +75,7 @@ public final class SoulProgressHud {
         shownXp += (xp - shownXp) * (1.0F - (float) Math.exp(-delta * 7.0F));
         drawBottomHud(mc, player, event.getMatrixStack(), now, health, maxHealth,
                 shownHealth, shownXp, requiredXp, level);
+        lastFrameAt = now;
     }
 
     private static void drawBottomHud(Minecraft mc, LocalPlayer player, PoseStack pose,
@@ -79,18 +87,35 @@ public final class SoulProgressHud {
         int centerX = screenWidth / 2;
 
         pose.pushPose();
-        // Bring the custom panel closer to the vanilla hotbar while preserving a small gap.
+        // Keep the RPG panel centered just above the vanilla hotbar.
         pose.translate(centerX, screenHeight - 44.0D, 0.0D);
         pose.scale(UI_SCALE, UI_SCALE, 1.0F);
 
-        // XP progression sits above the three dedicated ability cells.
-        int xpWidth = 3 * SLOT_SIZE + 2 * SLOT_GAP + 12;
-        int xpLeft = -xpWidth / 2;
-        drawOrnateBar(pose, xpLeft, -52, xpWidth, BAR_HEIGHT, 0xFF8738C9,
-                animatedXp / requiredXp);
-        drawCentered(mc, pose, "Lv. " + level, 0, -65, 0xFFFFD66E);
-        drawCentered(mc, pose, ClientProgressCache.xp + " / " + requiredXp,
-                0, -47, 0xFFFFFFFF);
+        // Draw dynamic Soul XP inside the transparent opening of the supplied PNG frame.
+        int frameX = -XP_FRAME_WIDTH / 2;
+        int frameY = -154;
+        int xpFillX = frameX + 28;
+        int xpFillY = -96;
+        int xpFillWidth = XP_FRAME_WIDTH - 56;
+        int xpFillHeight = 17;
+        int filledXpWidth = Mth.clamp(Math.round(xpFillWidth
+                * Mth.clamp(animatedXp / requiredXp, 0.0F, 1.0F)), 0, xpFillWidth);
+        GuiComponent.fill(pose, xpFillX, xpFillY,
+                xpFillX + xpFillWidth, xpFillY + xpFillHeight, 0xFF21162D);
+        if (filledXpWidth > 0) {
+            GuiComponent.fill(pose, xpFillX, xpFillY,
+                    xpFillX + filledXpWidth, xpFillY + xpFillHeight, 0xFF9B4DEB);
+            GuiComponent.fill(pose, xpFillX, xpFillY,
+                    xpFillX + filledXpWidth, xpFillY + 4, 0x77E9C9FF);
+            GuiComponent.fill(pose, xpFillX, xpFillY + xpFillHeight - 3,
+                    xpFillX + filledXpWidth, xpFillY + xpFillHeight, 0x554A167F);
+        }
+
+        // The PNG supplies only the frame and blank level plaque; the number is live game data.
+        RenderSystem.setShaderTexture(0, XP_FRAME);
+        GuiComponent.blit(pose, frameX, frameY, 0, 0.0F, 0.0F,
+                XP_FRAME_WIDTH, XP_FRAME_HEIGHT, XP_TEXTURE_WIDTH, XP_TEXTURE_HEIGHT);
+        drawCentered(mc, pose, Integer.toString(level), 0, -122, 0xFFFFE6A0);
 
         // Health remains on the left of the ability slots.
         int healthRight = -42;
@@ -108,15 +133,15 @@ public final class SoulProgressHud {
         drawCentered(mc, pose, "100 / 100", manaLeft + BAR_WIDTH / 2 - 5,
                 -14, 0xFFFFFFFF);
 
-        // Empty ability cells, centered above the vanilla hotbar.
-        int slotsLeft = - (3 * SLOT_SIZE + 2 * SLOT_GAP) / 2;
+        // Three empty ability cells, centered above the vanilla hotbar.
+        int slotsLeft = -(3 * SLOT_SIZE + 2 * SLOT_GAP) / 2;
         for (int i = 0; i < 3; i++) {
             int x = slotsLeft + i * (SLOT_SIZE + SLOT_GAP);
             GuiComponent.fill(pose, x - 1, -21, x + SLOT_SIZE + 1, 1, 0xFF08070B);
             GuiComponent.fill(pose, x, -20, x + SLOT_SIZE, 0, 0xFFD6A64D);
             GuiComponent.fill(pose, x + 1, -19, x + SLOT_SIZE - 1, -1, 0xFF292333);
             GuiComponent.fill(pose, x + 2, -18, x + SLOT_SIZE - 2, -2, 0xCC101018);
-}
+        }
 
         float damagePulse = pulse(now, lastDamageAt, 650L);
         float healPulse = pulse(now, lastHealAt, 650L);
@@ -127,7 +152,7 @@ public final class SoulProgressHud {
 
         float levelPulse = pulse(now, levelUpStartedAt, 1500L);
         if (levelPulse > 0.0F) {
-            drawCentered(mc, pose, "LEVEL UP!", 0, -79, 0xFFFFE16B);
+            drawCentered(mc, pose, "LEVEL UP!", 0, -170, 0xFFFFE16B);
         }
         pose.popPose();
     }
