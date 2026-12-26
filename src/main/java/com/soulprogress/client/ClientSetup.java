@@ -45,7 +45,7 @@ public class ClientSetup {
             if ("key.hideGui".equals(name)
                     || "key.screenshot".equals(name)
                     || "key.debug".equals(name)) {
-                KeyMapping.setKey(mapping, InputConstants.UNKNOWN);
+                mapping.setKey(InputConstants.UNKNOWN);
             }
         }
         KeyMapping.resetMapping();
