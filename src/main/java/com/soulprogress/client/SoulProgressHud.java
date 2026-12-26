@@ -144,8 +144,8 @@ public final class SoulProgressHud {
 
         // Mana currently uses a placeholder value; its frame is rendered over the fill too.
         int manaFrameX = 52;
-        int manaFillX = manaFrameX + 8;
-        int manaFillY = sideFrameY + 21;
+        int manaFillX = manaFrameX + 11;
+        int manaFillY = sideFrameY + 19;
         int manaFillWidth = 120;
         int manaFillHeight = 15;
         drawDynamicFill(pose, manaFillX, manaFillY, manaFillWidth, manaFillHeight,
