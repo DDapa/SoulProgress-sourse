@@ -132,7 +132,7 @@ public final class SoulProgressHud {
         // The frame artwork masks the fill edges, preventing transparent gaps.
         int sideFrameY = -31;
         int healthFrameX = -222;
-        int healthFillX = healthFrameX + 41;
+        int healthFillX = healthFrameX + 38;
         int healthFillY = sideFrameY + 22;
         int healthFillWidth = 124;
         int healthFillHeight = 12;
