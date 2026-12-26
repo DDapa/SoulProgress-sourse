@@ -146,7 +146,7 @@ public final class SoulProgressHud {
         int manaFrameX = 52;
         int manaFillX = manaFrameX + 11;
         int manaFillY = sideFrameY + 19;
-        int manaFillWidth = 120;
+        int manaFillWidth = 140;
         int manaFillHeight = 15;
         drawDynamicFill(pose, manaFillX, manaFillY, manaFillWidth, manaFillHeight,
                 0xFF101D32, 0xFF168DE8, 1.0F);
