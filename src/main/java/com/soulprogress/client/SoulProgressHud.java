@@ -27,10 +27,10 @@ public final class SoulProgressHud {
     private static final int SLOT_GAP = 4;
     private static final ResourceLocation XP_FRAME =
             new ResourceLocation(SoulProgress.MOD_ID, "textures/gui/soulprogress_xp_frame.png");
-    private static final int XP_TEXTURE_WIDTH = 512;
-    private static final int XP_TEXTURE_HEIGHT = 158;
+    private static final int XP_TEXTURE_WIDTH = 2172;
+    private static final int XP_TEXTURE_HEIGHT = 725;
     private static final int XP_FRAME_WIDTH = 420;
-    private static final int XP_FRAME_HEIGHT = 130;
+    private static final int XP_FRAME_HEIGHT = 140;
 
     private static float shownHealth = -1.0F;
     private static float shownXp = -1.0F;
@@ -113,8 +113,9 @@ public final class SoulProgressHud {
 
         // The PNG supplies only the frame and blank level plaque; the number is live game data.
         RenderSystem.setShaderTexture(0, XP_FRAME);
-        GuiComponent.blit(pose, frameX, frameY, 0, 0.0F, 0.0F,
-                XP_FRAME_WIDTH, XP_FRAME_HEIGHT, XP_TEXTURE_WIDTH, XP_TEXTURE_HEIGHT);
+        GuiComponent.blit(pose, frameX, frameY, XP_FRAME_WIDTH, XP_FRAME_HEIGHT,
+                0.0F, 0.0F, XP_TEXTURE_WIDTH, XP_TEXTURE_HEIGHT,
+                XP_TEXTURE_WIDTH, XP_TEXTURE_HEIGHT);
         drawCentered(mc, pose, Integer.toString(level), 0, -122, 0xFFFFE6A0);
 
         // Health remains on the left of the ability slots.
