@@ -94,12 +94,12 @@ public final class SoulProgressHud {
         // Draw dynamic Soul XP inside the transparent opening of the supplied PNG frame.
         int frameX = -XP_FRAME_WIDTH / 2;
         int frameY = -100;
-        // The transparent opening is inset from the gold frame; keep the fill
-        // inside that opening after reducing the artwork to 50% size.
-        int xpFillX = frameX + 14;
-        int xpFillY = frameY + 29;
-        int xpFillWidth = XP_FRAME_WIDTH - 28;
-        int xpFillHeight = 9;
+        // Slightly oversize the live bar beneath the PNG so the gold frame
+        // masks its edges and no gaps show through around the fill.
+        int xpFillX = frameX + 10;
+        int xpFillY = frameY + 26;
+        int xpFillWidth = XP_FRAME_WIDTH - 20;
+        int xpFillHeight = 17;
         int filledXpWidth = Mth.clamp(Math.round(xpFillWidth
                 * Mth.clamp(animatedXp / requiredXp, 0.0F, 1.0F)), 0, xpFillWidth);
         GuiComponent.fill(pose, xpFillX, xpFillY,
