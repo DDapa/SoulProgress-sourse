@@ -29,8 +29,8 @@ public final class SoulProgressHud {
             new ResourceLocation(SoulProgress.MOD_ID, "textures/gui/soulprogress_xp_frame.png");
     private static final int XP_TEXTURE_WIDTH = 2172;
     private static final int XP_TEXTURE_HEIGHT = 725;
-    private static final int XP_FRAME_WIDTH = 420;
-    private static final int XP_FRAME_HEIGHT = 140;
+    private static final int XP_FRAME_WIDTH = 210;
+    private static final int XP_FRAME_HEIGHT = 70;
 
     private static float shownHealth = -1.0F;
     private static float shownXp = -1.0F;
@@ -93,11 +93,13 @@ public final class SoulProgressHud {
 
         // Draw dynamic Soul XP inside the transparent opening of the supplied PNG frame.
         int frameX = -XP_FRAME_WIDTH / 2;
-        int frameY = -154;
-        int xpFillX = frameX + 28;
-        int xpFillY = -96;
-        int xpFillWidth = XP_FRAME_WIDTH - 56;
-        int xpFillHeight = 17;
+        int frameY = -100;
+        // The transparent opening is inset from the gold frame; keep the fill
+        // inside that opening after reducing the artwork to 50% size.
+        int xpFillX = frameX + 14;
+        int xpFillY = frameY + 29;
+        int xpFillWidth = XP_FRAME_WIDTH - 28;
+        int xpFillHeight = 9;
         int filledXpWidth = Mth.clamp(Math.round(xpFillWidth
                 * Mth.clamp(animatedXp / requiredXp, 0.0F, 1.0F)), 0, xpFillWidth);
         GuiComponent.fill(pose, xpFillX, xpFillY,
@@ -116,7 +118,7 @@ public final class SoulProgressHud {
         GuiComponent.blit(pose, frameX, frameY, XP_FRAME_WIDTH, XP_FRAME_HEIGHT,
                 0.0F, 0.0F, XP_TEXTURE_WIDTH, XP_TEXTURE_HEIGHT,
                 XP_TEXTURE_WIDTH, XP_TEXTURE_HEIGHT);
-        drawCentered(mc, pose, Integer.toString(level), 0, -122, 0xFFFFE6A0);
+        drawCenteredBold(mc, pose, Integer.toString(level), 0, frameY + 15, 0xFFFFE6A0);
 
         // Health remains on the left of the ability slots.
         int healthRight = -42;
@@ -190,6 +192,13 @@ public final class SoulProgressHud {
     private static void drawCentered(Minecraft mc, PoseStack pose, String value,
                                      int centerX, int y, int color) {
         mc.font.drawShadow(pose, value, centerX - mc.font.width(value) / 2.0F, y, color);
+    }
+
+    private static void drawCenteredBold(Minecraft mc, PoseStack pose, String value,
+                                         int centerX, int y, int color) {
+        float x = centerX - mc.font.width(value) / 2.0F;
+        mc.font.drawShadow(pose, value, x, y, color);
+        mc.font.drawShadow(pose, value, x + 0.65F, y, color);
     }
 
     private static float pulse(long now, long started, long duration) {
