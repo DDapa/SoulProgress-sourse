@@ -128,30 +128,31 @@ public final class SoulProgressHud {
                 XP_TEXTURE_WIDTH, XP_TEXTURE_HEIGHT);
         drawCenteredBold(mc, pose, Integer.toString(level), 0, frameY + 25, 0xFFFFE6A0);
 
-        // Health frame PNG on the left. The red fill and values remain live game data.
+        // Draw the live bars slightly oversized and behind their PNG frames.
+        // The frame artwork masks the fill edges, preventing transparent gaps.
         int sideFrameY = -31;
         int healthFrameX = -222;
-        drawSideFrame(pose, HEALTH_FRAME, healthFrameX, sideFrameY);
-        int healthFillX = healthFrameX + 42;
-        int healthFillY = sideFrameY + 23;
-        int healthFillWidth = 116;
-        int healthFillHeight = 11;
+        int healthFillX = healthFrameX + 35;
+        int healthFillY = sideFrameY + 19;
+        int healthFillWidth = 132;
+        int healthFillHeight = 19;
         drawDynamicFill(pose, healthFillX, healthFillY, healthFillWidth, healthFillHeight,
                 0xFF301019, 0xFFE12F2B, animatedHealth / maxHealth);
         drawCentered(mc, pose, format(health) + " / " + format(maxHealth),
-                healthFillX + healthFillWidth / 2, healthFillY + 1, 0xFFFFFFFF);
+                healthFillX + healthFillWidth / 2, healthFillY + 5, 0xFFFFFFFF);
+        drawSideFrame(pose, HEALTH_FRAME, healthFrameX, sideFrameY);
 
-        // Mana frame PNG on the right. Mana remains a placeholder until its gameplay system exists.
+        // Mana currently uses a placeholder value; its frame is rendered over the fill too.
         int manaFrameX = 52;
-        drawSideFrame(pose, MANA_FRAME, manaFrameX, sideFrameY);
-        int manaFillX = manaFrameX + 12;
-        int manaFillY = sideFrameY + 23;
-        int manaFillWidth = 116;
-        int manaFillHeight = 11;
+        int manaFillX = manaFrameX + 3;
+        int manaFillY = sideFrameY + 19;
+        int manaFillWidth = 132;
+        int manaFillHeight = 19;
         drawDynamicFill(pose, manaFillX, manaFillY, manaFillWidth, manaFillHeight,
                 0xFF101D32, 0xFF168DE8, 1.0F);
         drawCentered(mc, pose, "100 / 100",
-                manaFillX + manaFillWidth / 2, manaFillY + 1, 0xFFFFFFFF);
+                manaFillX + manaFillWidth / 2, manaFillY + 5, 0xFFFFFFFF);
+        drawSideFrame(pose, MANA_FRAME, manaFrameX, sideFrameY);
 
         // Three empty ability cells, centered above the vanilla hotbar.
         int slotsLeft = -(3 * SLOT_SIZE + 2 * SLOT_GAP) / 2;
