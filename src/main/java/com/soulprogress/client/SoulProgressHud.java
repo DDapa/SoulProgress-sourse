@@ -27,10 +27,18 @@ public final class SoulProgressHud {
     private static final int SLOT_GAP = 4;
     private static final ResourceLocation XP_FRAME =
             new ResourceLocation(SoulProgress.MOD_ID, "textures/gui/soulprogress_xp_frame.png");
+    private static final ResourceLocation HEALTH_FRAME =
+            new ResourceLocation(SoulProgress.MOD_ID, "textures/gui/soulprogress_health_frame.png");
+    private static final ResourceLocation MANA_FRAME =
+            new ResourceLocation(SoulProgress.MOD_ID, "textures/gui/soulprogress_mana_frame.png");
     private static final int XP_TEXTURE_WIDTH = 2172;
     private static final int XP_TEXTURE_HEIGHT = 725;
     private static final int XP_FRAME_WIDTH = 210;
     private static final int XP_FRAME_HEIGHT = 70;
+    private static final int SIDE_FRAME_TEXTURE_WIDTH = 2172;
+    private static final int SIDE_FRAME_TEXTURE_HEIGHT = 724;
+    private static final int SIDE_FRAME_WIDTH = 170;
+    private static final int SIDE_FRAME_HEIGHT = 57;
 
     private static float shownHealth = -1.0F;
     private static float shownXp = -1.0F;
@@ -120,21 +128,30 @@ public final class SoulProgressHud {
                 XP_TEXTURE_WIDTH, XP_TEXTURE_HEIGHT);
         drawCenteredBold(mc, pose, Integer.toString(level), 0, frameY + 25, 0xFFFFE6A0);
 
-        // Health remains on the left of the ability slots.
-        int healthRight = -42;
-        int healthLeft = healthRight - BAR_WIDTH;
-        drawOrnateBar(pose, healthLeft, -20, BAR_WIDTH, BAR_HEIGHT, 0xFFE12F2B,
-                animatedHealth / maxHealth);
-        drawHeart(pose, healthLeft + 5, -17);
+        // Health frame PNG on the left. The red fill and values remain live game data.
+        int sideFrameY = -31;
+        int healthFrameX = -222;
+        drawSideFrame(pose, HEALTH_FRAME, healthFrameX, sideFrameY);
+        int healthFillX = healthFrameX + 42;
+        int healthFillY = sideFrameY + 23;
+        int healthFillWidth = 116;
+        int healthFillHeight = 11;
+        drawDynamicFill(pose, healthFillX, healthFillY, healthFillWidth, healthFillHeight,
+                0xFF301019, 0xFFE12F2B, animatedHealth / maxHealth);
         drawCentered(mc, pose, format(health) + " / " + format(maxHealth),
-                healthLeft + BAR_WIDTH / 2 + 5, -14, 0xFFFFFFFF);
+                healthFillX + healthFillWidth / 2, healthFillY + 1, 0xFFFFFFFF);
 
-        // Mana is a visual placeholder until the mana system is implemented.
-        int manaLeft = 42;
-        drawOrnateBar(pose, manaLeft, -20, BAR_WIDTH, BAR_HEIGHT, 0xFF168DE8, 1.0F);
-        drawMirroredManaDrop(pose, manaLeft + BAR_WIDTH - 18, -18);
-        drawCentered(mc, pose, "100 / 100", manaLeft + BAR_WIDTH / 2 - 5,
-                -14, 0xFFFFFFFF);
+        // Mana frame PNG on the right. Mana remains a placeholder until its gameplay system exists.
+        int manaFrameX = 52;
+        drawSideFrame(pose, MANA_FRAME, manaFrameX, sideFrameY);
+        int manaFillX = manaFrameX + 12;
+        int manaFillY = sideFrameY + 23;
+        int manaFillWidth = 116;
+        int manaFillHeight = 11;
+        drawDynamicFill(pose, manaFillX, manaFillY, manaFillWidth, manaFillHeight,
+                0xFF101D32, 0xFF168DE8, 1.0F);
+        drawCentered(mc, pose, "100 / 100",
+                manaFillX + manaFillWidth / 2, manaFillY + 1, 0xFFFFFFFF);
 
         // Three empty ability cells, centered above the vanilla hotbar.
         int slotsLeft = -(3 * SLOT_SIZE + 2 * SLOT_GAP) / 2;
@@ -150,7 +167,7 @@ public final class SoulProgressHud {
         float healPulse = pulse(now, lastHealAt, 650L);
         if (damagePulse > 0.0F || healPulse > 0.0F) {
             int color = damagePulse > 0.0F ? 0x99FF5148 : 0x9971E58A;
-            GuiComponent.fill(pose, healthLeft, -22, healthRight, 2, color);
+            GuiComponent.fill(pose, healthFillX, healthFillY - 2, healthFillX + healthFillWidth, healthFillY + healthFillHeight + 2, color);
         }
 
         float levelPulse = pulse(now, levelUpStartedAt, 1500L);
@@ -158,6 +175,23 @@ public final class SoulProgressHud {
             drawCentered(mc, pose, "LEVEL UP!", 0, -170, 0xFFFFE16B);
         }
         pose.popPose();
+    }
+
+    private static void drawSideFrame(PoseStack pose, ResourceLocation texture, int x, int y) {
+        RenderSystem.setShaderTexture(0, texture);
+        GuiComponent.blit(pose, x, y, SIDE_FRAME_WIDTH, SIDE_FRAME_HEIGHT,
+                0.0F, 0.0F, SIDE_FRAME_TEXTURE_WIDTH, SIDE_FRAME_TEXTURE_HEIGHT,
+                SIDE_FRAME_TEXTURE_WIDTH, SIDE_FRAME_TEXTURE_HEIGHT);
+    }
+
+    private static void drawDynamicFill(PoseStack pose, int x, int y, int width, int height,
+                                         int background, int fill, float progress) {
+        GuiComponent.fill(pose, x, y, x + width, y + height, background);
+        int filled = Mth.clamp(Math.round(width * Mth.clamp(progress, 0.0F, 1.0F)), 0, width);
+        if (filled > 0) {
+            GuiComponent.fill(pose, x, y, x + filled, y + height, fill);
+            GuiComponent.fill(pose, x, y, x + filled, y + 3, 0x55FFFFFF);
+        }
     }
 
     private static void drawOrnateBar(PoseStack pose, int x, int y, int width, int height,
