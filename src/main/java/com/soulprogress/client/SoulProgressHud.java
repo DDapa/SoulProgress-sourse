@@ -118,7 +118,7 @@ public final class SoulProgressHud {
         GuiComponent.blit(pose, frameX, frameY, XP_FRAME_WIDTH, XP_FRAME_HEIGHT,
                 0.0F, 0.0F, XP_TEXTURE_WIDTH, XP_TEXTURE_HEIGHT,
                 XP_TEXTURE_WIDTH, XP_TEXTURE_HEIGHT);
-        drawCenteredBold(mc, pose, Integer.toString(level), 0, frameY + 15, 0xFFFFE6A0);
+        drawCenteredBold(mc, pose, Integer.toString(level), 0, frameY + 25, 0xFFFFE6A0);
 
         // Health remains on the left of the ability slots.
         int healthRight = -42;
