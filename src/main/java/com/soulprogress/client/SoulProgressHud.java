@@ -132,14 +132,14 @@ public final class SoulProgressHud {
         // The frame artwork masks the fill edges, preventing transparent gaps.
         int sideFrameY = -31;
         int healthFrameX = -222;
-        int healthFillX = healthFrameX + 43;
-        int healthFillY = sideFrameY + 21;
-        int healthFillWidth = 120;
-        int healthFillHeight = 15;
+        int healthFillX = healthFrameX + 41;
+        int healthFillY = sideFrameY + 22;
+        int healthFillWidth = 124;
+        int healthFillHeight = 12;
         drawDynamicFill(pose, healthFillX, healthFillY, healthFillWidth, healthFillHeight,
                 0xFF301019, 0xFFE12F2B, animatedHealth / maxHealth);
         drawCentered(mc, pose, format(health) + " / " + format(maxHealth),
-                healthFillX + healthFillWidth / 2, healthFillY + 4, 0xFFFFFFFF);
+                healthFillX + healthFillWidth / 2, healthFillY + 2, 0xFFFFFFFF);
         drawSideFrame(pose, HEALTH_FRAME, healthFrameX, sideFrameY);
 
         // Mana currently uses a placeholder value; its frame is rendered over the fill too.
