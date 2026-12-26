@@ -126,32 +126,32 @@ public final class SoulProgressHud {
         GuiComponent.blit(pose, frameX, frameY, XP_FRAME_WIDTH, XP_FRAME_HEIGHT,
                 0.0F, 0.0F, XP_TEXTURE_WIDTH, XP_TEXTURE_HEIGHT,
                 XP_TEXTURE_WIDTH, XP_TEXTURE_HEIGHT);
-        drawCenteredBold(mc, pose, Integer.toString(level), 0, frameY + 25, 0xFFFFE6A0);
+        drawCenteredBold(mc, pose, Integer.toString(level), 0, frameY + 19, 0xFFFFE6A0);
 
         // Draw the live bars slightly oversized and behind their PNG frames.
         // The frame artwork masks the fill edges, preventing transparent gaps.
         int sideFrameY = -31;
         int healthFrameX = -222;
-        int healthFillX = healthFrameX + 35;
-        int healthFillY = sideFrameY + 19;
-        int healthFillWidth = 132;
-        int healthFillHeight = 19;
+        int healthFillX = healthFrameX + 43;
+        int healthFillY = sideFrameY + 21;
+        int healthFillWidth = 120;
+        int healthFillHeight = 15;
         drawDynamicFill(pose, healthFillX, healthFillY, healthFillWidth, healthFillHeight,
                 0xFF301019, 0xFFE12F2B, animatedHealth / maxHealth);
         drawCentered(mc, pose, format(health) + " / " + format(maxHealth),
-                healthFillX + healthFillWidth / 2, healthFillY + 5, 0xFFFFFFFF);
+                healthFillX + healthFillWidth / 2, healthFillY + 4, 0xFFFFFFFF);
         drawSideFrame(pose, HEALTH_FRAME, healthFrameX, sideFrameY);
 
         // Mana currently uses a placeholder value; its frame is rendered over the fill too.
         int manaFrameX = 52;
-        int manaFillX = manaFrameX + 3;
-        int manaFillY = sideFrameY + 19;
-        int manaFillWidth = 132;
-        int manaFillHeight = 19;
+        int manaFillX = manaFrameX + 8;
+        int manaFillY = sideFrameY + 21;
+        int manaFillWidth = 120;
+        int manaFillHeight = 15;
         drawDynamicFill(pose, manaFillX, manaFillY, manaFillWidth, manaFillHeight,
                 0xFF101D32, 0xFF168DE8, 1.0F);
         drawCentered(mc, pose, "100 / 100",
-                manaFillX + manaFillWidth / 2, manaFillY + 5, 0xFFFFFFFF);
+                manaFillX + manaFillWidth / 2, manaFillY + 4, 0xFFFFFFFF);
         drawSideFrame(pose, MANA_FRAME, manaFrameX, sideFrameY);
 
         // Three empty ability cells, centered above the vanilla hotbar.
@@ -168,8 +168,11 @@ public final class SoulProgressHud {
         float healPulse = pulse(now, lastHealAt, 650L);
         if (damagePulse > 0.0F || healPulse > 0.0F) {
             int color = damagePulse > 0.0F ? 0x99FF5148 : 0x9971E58A;
-            GuiComponent.fill(pose, healthFillX, healthFillY - 2, healthFillX + healthFillWidth, healthFillY + healthFillHeight + 2, color);
+            GuiComponent.fill(pose, healthFillX, healthFillY, healthFillX + healthFillWidth, healthFillY + healthFillHeight, color);
         }
+        // Repaint both PNG frames last so their rims cover every fill edge.
+        drawSideFrame(pose, HEALTH_FRAME, healthFrameX, sideFrameY);
+        drawSideFrame(pose, MANA_FRAME, manaFrameX, sideFrameY);
 
         float levelPulse = pulse(now, levelUpStartedAt, 1500L);
         if (levelPulse > 0.0F) {
