@@ -20,7 +20,7 @@ public final class SoulProgressHud {
     private static final float UI_SCALE = 0.78F;
     private static final int BAR_WIDTH = 126;
     private static final int BAR_HEIGHT = 18;
-    private static final int SLOT_SIZE = 20;
+    // 26 logical pixels at UI_SCALE 0.78 render as ~20 GUI pixels, matching vanilla slots.\n    private static final int SLOT_SIZE = 26;
     private static final int SLOT_GAP = 4;
     private static final int GROUP_WIDTH = BAR_WIDTH * 2 + 3 * SLOT_SIZE + 2 * SLOT_GAP + 18;
 
