@@ -131,6 +131,36 @@ public final class SoulProgressHud {
         }
 
         pose.popPose();
+
+        // Three dedicated ability cells sit directly above the vanilla hotbar.
+        // They are intentionally empty until the ability system is implemented.
+        renderAbilitySlots(mc, event.getMatrixStack());
+    }
+
+    private static void renderAbilitySlots(Minecraft mc, PoseStack pose) {
+        int centerX = mc.getWindow().getGuiScaledWidth() / 2;
+        int top = mc.getWindow().getGuiScaledHeight() - 53;
+        int slotSize = 20;
+        int gap = 5;
+        int totalWidth = slotSize * 3 + gap * 2;
+        int startX = centerX - totalWidth / 2;
+
+        pose.pushPose();
+        for (int i = 0; i < 3; i++) {
+            int x = startX + i * (slotSize + gap);
+            int y = top;
+
+            // Dark inset with a restrained gold frame matching the SoulProgress UI.
+            GuiComponent.fill(pose, x - 1, y - 1, x + slotSize + 1, y + slotSize + 1, 0xFF17131F);
+            GuiComponent.fill(pose, x, y, x + slotSize, y + slotSize, 0xFFB88A42);
+            GuiComponent.fill(pose, x + 1, y + 1, x + slotSize - 1, y + slotSize - 1, 0xFF282333);
+            GuiComponent.fill(pose, x + 2, y + 2, x + slotSize - 2, y + slotSize - 2, 0xCC101018);
+
+            String key = "F" + (i + 1);
+            int labelWidth = mc.font.width(key);
+            mc.font.drawShadow(pose, key, x + (slotSize - labelWidth) / 2.0F, y - 10, 0xFFFFD477);
+        }
+        pose.popPose();
     }
 
     private static void drawBar(PoseStack pose, int x, int y, int width, int height,
