@@ -20,7 +20,8 @@ public final class SoulProgressHud {
     private static final float UI_SCALE = 0.78F;
     private static final int BAR_WIDTH = 126;
     private static final int BAR_HEIGHT = 18;
-    // 26 logical pixels at UI_SCALE 0.78 render as ~20 GUI pixels, matching vanilla slots.\n    private static final int SLOT_SIZE = 26;
+    // 26 logical pixels at UI_SCALE 0.78 render as ~20 GUI pixels, matching vanilla slots.
+    private static final int SLOT_SIZE = 26;
     private static final int SLOT_GAP = 4;
     private static final int GROUP_WIDTH = BAR_WIDTH * 2 + 3 * SLOT_SIZE + 2 * SLOT_GAP + 18;
 
@@ -78,7 +79,8 @@ public final class SoulProgressHud {
         int centerX = screenWidth / 2;
 
         pose.pushPose();
-        // Bring the custom panel closer to the vanilla hotbar while preserving a small gap.\n        pose.translate(centerX, screenHeight - 44.0D, 0.0D);
+        // Bring the custom panel closer to the vanilla hotbar while preserving a small gap.
+        pose.translate(centerX, screenHeight - 44.0D, 0.0D);
         pose.scale(UI_SCALE, UI_SCALE, 1.0F);
 
         // XP progression sits above the three dedicated ability cells.
@@ -114,9 +116,7 @@ public final class SoulProgressHud {
             GuiComponent.fill(pose, x, -20, x + SLOT_SIZE, 0, 0xFFD6A64D);
             GuiComponent.fill(pose, x + 1, -19, x + SLOT_SIZE - 1, -1, 0xFF292333);
             GuiComponent.fill(pose, x + 2, -18, x + SLOT_SIZE - 2, -2, 0xCC101018);
-            drawCentered(mc, pose, "F" + (i + 1), x + SLOT_SIZE / 2, -33,
-                    0xFFFFD477);
-        }
+}
 
         float damagePulse = pulse(now, lastDamageAt, 650L);
         float healPulse = pulse(now, lastHealAt, 650L);
