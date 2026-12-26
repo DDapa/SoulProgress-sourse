@@ -3,30 +3,7 @@ package com.soulprogress.client;
 import com.soulprogress.SoulProgress;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.KeyMapping;
-import net.minecraft.client.KeyMapping;
-import net.minecraft.client.KeyMapping;
-import net.minecraft.client.KeyMapping;
-import net.minecraft.client.KeyMapping;
-import net.minecraft.client.KeyMapping;
-import net.minecraft.client.KeyMapping;
-import net.minecraft.client.KeyMapping;
-import net.minecraft.client.KeyMapping;
-import net.minecraft.client.KeyMapping;
-import net.minecraft.client.KeyMapping;
-import net.minecraft.client.KeyMapping;
-import net.minecraft.client.KeyMapping;
-import net.minecraft.client.KeyMapping;
-import net.minecraft.client.KeyMapping;
-import net.minecraft.client.KeyMapping;
-import net.minecraft.client.KeyMapping;
-import net.minecraft.client.KeyMapping;
-import net.minecraft.client.KeyMapping;
-import net.minecraft.client.KeyMapping;
-import net.minecraft.client.KeyMapping;
-import net.minecraft.client.KeyMapping;
+import net.minecraft.client.util.InputConstants;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.ClientRegistry;
 import net.minecraftforge.client.event.InputEvent;
@@ -68,7 +45,7 @@ public class ClientSetup {
             if ("key.hideGui".equals(name)
                     || "key.screenshot".equals(name)
                     || "key.debug".equals(name)) {
-                KeyMapping.setKey(mapping, net.minecraft.client.util.InputConstants.UNKNOWN);
+                KeyMapping.setKey(mapping, InputConstants.UNKNOWN);
             }
         }
         KeyMapping.resetMapping();
@@ -85,8 +62,7 @@ public class ClientSetup {
                 }
             }
 
-            // Ability slots are registered now; their activation will be connected
-            // when the ability system is implemented.
+            // Registered for the future ability system; no abilities are assigned yet.
             while (ABILITY_SLOT_1.consumeClick()) { }
             while (ABILITY_SLOT_2.consumeClick()) { }
             while (ABILITY_SLOT_3.consumeClick()) { }
