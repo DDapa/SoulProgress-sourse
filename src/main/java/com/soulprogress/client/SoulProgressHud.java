@@ -141,7 +141,7 @@ public final class SoulProgressHud {
         drawCenteredBold(mc, pose, Integer.toString(level), 0, frameY + 19, 0xFFFFE6A0);
         // Show current Soul XP and the threshold for the next level on the XP bar.
         drawCentered(mc, pose, ClientProgressCache.xp + " / " + requiredXp,
-                0, xpFillY + 1, 0xFFFFFFFF);
+                0, xpFillY + 2, 0xFFFFFFFF);
 
         // Draw the live bars slightly oversized and behind their PNG frames.
         // The frame artwork masks the fill edges, preventing transparent gaps.
@@ -161,7 +161,7 @@ public final class SoulProgressHud {
         int manaFrameX = 52;
         int manaFillX = manaFrameX + 11;
         int manaFillY = sideFrameY + 19;
-        int manaFillWidth = 163;
+        int manaFillWidth = 158;
         int manaFillHeight = 15;
         drawDynamicFill(pose, manaFillX, manaFillY, manaFillWidth, manaFillHeight,
                 0xFF101D32, 0xFF168DE8, 1.0F);
