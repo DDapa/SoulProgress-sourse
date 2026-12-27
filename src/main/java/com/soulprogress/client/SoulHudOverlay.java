@@ -3,15 +3,12 @@ package com.soulprogress.client;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.soulprogress.ClientProgressCache;
-import com.soulprogress.SoulProgress;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.util.Mth;
-import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 
 import java.util.Locale;
 
@@ -19,7 +16,7 @@ public final class SoulHudOverlay {
     private static final int X = 8;
     private static final int Y = 8;
     private static final int WIDTH = 246;
-    private static final int HEIGHT = 76;
+    private static final int HEIGHT = 98;
 
     private SoulHudOverlay() {}
 
@@ -33,13 +30,12 @@ public final class SoulHudOverlay {
         PoseStack pose = event.getMatrixStack();
         AbstractClientPlayer player = (AbstractClientPlayer) minecraft.player;
 
-        // Original compact HUD layout, refreshed with smooth rounded gold contours.
         roundedRect(pose, X - 2, Y - 2, WIDTH + 4, HEIGHT + 4, 8, 0xD908080B);
         roundedRect(pose, X, Y, WIDTH, HEIGHT, 7, 0xE91A1720);
         roundedRect(pose, X + 2, Y + 2, WIDTH - 4, HEIGHT - 4, 6, 0xFF76502A);
         roundedRect(pose, X + 3, Y + 3, WIDTH - 6, HEIGHT - 6, 5, 0xE91A1720);
-        roundedRect(pose, X + 5, Y + 5, 50, 66, 6, 0xFFE0B45C);
-        roundedRect(pose, X + 7, Y + 7, 46, 62, 4, 0xFF17131A);
+        roundedRect(pose, X + 5, Y + 5, 50, 88, 6, 0xFFE0B45C);
+        roundedRect(pose, X + 7, Y + 7, 46, 84, 4, 0xFF17131A);
         RenderSystem.setShaderTexture(0, player.getSkinTextureLocation());
         GuiComponent.blit(pose, X + 14, Y + 21, 0, 8, 8, 32, 32, 64, 64);
         GuiComponent.blit(pose, X + 14, Y + 21, 0, 40, 8, 32, 32, 64, 64);
@@ -61,7 +57,13 @@ public final class SoulHudOverlay {
                 (float) xp / requiredXp, 0xFF4A286D, 0xFFB45BE8,
                 "SOUL XP " + xp + "/" + requiredXp);
 
-        minecraft.font.draw(pose, (xp * 100 / requiredXp) + "%", X + WIDTH - 27, Y + 59, 0xFFE5C8FF);
+        float maxMana = Math.max(1.0F, ClientProgressCache.maxMana);
+        float mana = Mth.clamp(ClientProgressCache.mana, 0.0F, maxMana);
+        drawBar(pose, textX, Y + 63, 174, 13,
+                mana / maxMana, 0xFF173B63, 0xFF39A9F4,
+                "MP " + format(mana) + "/" + format(maxMana));
+
+        minecraft.font.draw(pose, (xp * 100 / requiredXp) + "%", X + WIDTH - 27, Y + 83, 0xFFE5C8FF);
     }
 
     private static void drawBar(PoseStack pose, int x, int y, int width, int height,
@@ -76,7 +78,6 @@ public final class SoulHudOverlay {
         Minecraft.getInstance().font.draw(pose, label, x + 4, y + 3, 0xFFFFFFFF);
     }
 
-    // Draw a rounded rectangle from horizontal scanlines for crisp GUI rendering.
     private static void roundedRect(PoseStack pose, int x, int y, int width, int height,
                                     int radius, int color) {
         if (width <= 0 || height <= 0) return;
