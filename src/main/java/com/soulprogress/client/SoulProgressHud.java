@@ -113,7 +113,7 @@ public final class SoulProgressHud {
 
         // Draw dynamic Soul XP inside the transparent opening of the supplied PNG frame.
         int frameX = -XP_FRAME_WIDTH / 2;
-        int frameY = -90;
+        int frameY = -80;
         // Keep the fill fully within the inner window of the PNG frame.
         // The previous oversized height let its upper edge peek above the gold rim.
         int xpFillX = frameX + 12;
@@ -161,7 +161,7 @@ public final class SoulProgressHud {
         int manaFrameX = 52;
         int manaFillX = manaFrameX + 11;
         int manaFillY = sideFrameY + 19;
-        int manaFillWidth = 158;
+        int manaFillWidth = 153;
         int manaFillHeight = 15;
         drawDynamicFill(pose, manaFillX, manaFillY, manaFillWidth, manaFillHeight,
                 0xFF101D32, 0xFF168DE8, 1.0F);
