@@ -1,6 +1,6 @@
 package com.soulprogress;
 
-import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -32,7 +32,7 @@ public final class MightyStrike {
     private static final Map<UUID, Long> COOLDOWNS = new HashMap<>();
     private static final Map<UUID, Long> PENDING_CASTS = new HashMap<>();
 
-    private MightyStrike() {}
+    public MightyStrike() {}
 
     public static void activate(ServerPlayer player) {
         UUID id = player.getUUID();
@@ -131,6 +131,6 @@ public final class MightyStrike {
     }
 
     private static void actionBar(ServerPlayer player, String message) {
-        player.connection.send(new ClientboundSetActionBarTextPacket(Component.literal(message)));
+        player.connection.send(new ClientboundSetActionBarTextPacket(new TextComponent(message)));
     }
 }
