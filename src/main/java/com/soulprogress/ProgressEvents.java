@@ -37,6 +37,7 @@ public class ProgressEvents {
     @SubscribeEvent
     public void onPlayerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || event.player.level.isClientSide) return;
+        PlayerProgress.tickMana(event.player);
         int agility = PlayerProgress.get(event.player).getInt("agility");
         int endurance = PlayerProgress.get(event.player).getInt("endurance");
         updateModifier(event.player.getAttribute(Attributes.MOVEMENT_SPEED), AGILITY_MODIFIER,
