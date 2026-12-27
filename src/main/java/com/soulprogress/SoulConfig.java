@@ -9,6 +9,9 @@ public final class SoulConfig {
     public static final ForgeConfigSpec.IntValue MAX_ATTRIBUTE_POINTS;
     public static final ForgeConfigSpec.IntValue BASE_XP;
     public static final ForgeConfigSpec.IntValue XP_PER_LEVEL;
+    public static final ForgeConfigSpec.IntValue BASE_MANA;
+    public static final ForgeConfigSpec.IntValue MANA_PER_INTELLIGENCE;
+    public static final ForgeConfigSpec.DoubleValue MANA_REGEN_PER_SECOND;
     public static final ForgeConfigSpec.IntValue HIT_CHANCE;
     public static final ForgeConfigSpec.IntValue CRITICAL_CHANCE;
     public static final ForgeConfigSpec.DoubleValue CRITICAL_MULTIPLIER;
@@ -27,6 +30,15 @@ public final class SoulConfig {
         BUILDER.push("attributes");
         MAX_ATTRIBUTE_POINTS = BUILDER.comment("Maximum allocated points per attribute; 0 means unlimited.")
                 .defineInRange("maxAttributePoints", 0, 0, 1000000);
+        BUILDER.pop();
+
+        BUILDER.push("mana");
+        BASE_MANA = BUILDER.comment("Base maximum mana before Intelligence bonuses.")
+                .defineInRange("baseMana", 100, 1, 1000000);
+        MANA_PER_INTELLIGENCE = BUILDER.comment("Maximum mana gained for each Intelligence point.")
+                .defineInRange("manaPerIntelligence", 5, 0, 1000000);
+        MANA_REGEN_PER_SECOND = BUILDER.comment("Mana restored every second. Set to 0 to disable natural regeneration.")
+                .defineInRange("manaRegenPerSecond", 1.0D, 0.0D, 100000.0D);
         BUILDER.pop();
 
         BUILDER.push("combat");

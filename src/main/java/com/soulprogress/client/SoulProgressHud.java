@@ -43,6 +43,7 @@ public final class SoulProgressHud {
 
     private static float shownHealth = -1.0F;
     private static float shownXp = -1.0F;
+    private static float shownMana = -1.0F;
     private static int previousLevel = -1;
     private static long levelUpStartedAt;
     private static long lastFrameAt;
@@ -78,10 +79,13 @@ public final class SoulProgressHud {
         float health = Mth.clamp(player.getHealth(), 0.0F, maxHealth);
         int requiredXp = Math.max(1, ClientProgressCache.requiredXp);
         float xp = Mth.clamp(ClientProgressCache.xp, 0, requiredXp);
+        float maxMana = Math.max(1.0F, ClientProgressCache.maxMana);
+        float mana = Mth.clamp(ClientProgressCache.mana, 0.0F, maxMana);
         int level = ClientProgressCache.level;
 
         if (shownHealth < 0.0F) shownHealth = health;
         if (shownXp < 0.0F) shownXp = xp;
+        if (shownMana < 0.0F) shownMana = mana;
         if (previousHealth < 0.0F) previousHealth = health;
         if (previousLevel < 0) previousLevel = level;
 
@@ -93,15 +97,17 @@ public final class SoulProgressHud {
 
         shownHealth += (health - shownHealth) * (1.0F - (float) Math.exp(-delta * 12.0F));
         shownXp += (xp - shownXp) * (1.0F - (float) Math.exp(-delta * 7.0F));
+        shownMana += (mana - shownMana) * (1.0F - (float) Math.exp(-delta * 9.0F));
         drawBottomHud(mc, player, event.getMatrixStack(), now, health, maxHealth,
-                shownHealth, shownXp, requiredXp, level);
+                shownHealth, shownXp, requiredXp, mana, maxMana, shownMana, level);
         lastFrameAt = now;
     }
 
     private static void drawBottomHud(Minecraft mc, LocalPlayer player, PoseStack pose,
                                       long now, float health, float maxHealth,
                                       float animatedHealth, float animatedXp,
-                                      int requiredXp, int level) {
+                                      int requiredXp, float mana, float maxMana,
+                                      float animatedMana, int level) {
         int screenWidth = mc.getWindow().getGuiScaledWidth();
         int screenHeight = mc.getWindow().getGuiScaledHeight();
         int centerX = screenWidth / 2;
@@ -157,15 +163,15 @@ public final class SoulProgressHud {
                 healthFillX + healthFillWidth / 2, healthFillY + 2, 0xFFFFFFFF);
         drawSideFrame(pose, HEALTH_FRAME, healthFrameX, sideFrameY);
 
-        // Mana currently uses a placeholder value; its frame is rendered over the fill too.
+        // Bind the existing right-side mana bar to the synchronized player mana values.
         int manaFrameX = 52;
         int manaFillX = manaFrameX + 11;
         int manaFillY = sideFrameY + 19;
         int manaFillWidth = 153;
         int manaFillHeight = 15;
         drawDynamicFill(pose, manaFillX, manaFillY, manaFillWidth, manaFillHeight,
-                0xFF101D32, 0xFF168DE8, 1.0F);
-        drawCentered(mc, pose, "100 / 100",
+                0xFF101D32, 0xFF168DE8, animatedMana / maxMana);
+        drawCentered(mc, pose, format(mana) + " / " + format(maxMana),
                 manaFillX + manaFillWidth / 2, manaFillY + 4, 0xFFFFFFFF);
         drawSideFrame(pose, MANA_FRAME, manaFrameX, sideFrameY);
 

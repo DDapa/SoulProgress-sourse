@@ -9,6 +9,8 @@ public final class ClientProgressCache {
     public static int agility;
     public static int endurance;
     public static int intelligence;
+    public static float mana = 100.0F;
+    public static float maxMana = 100.0F;
 
     private ClientProgressCache() {}
 
@@ -21,5 +23,7 @@ public final class ClientProgressCache {
         agility = msg.agility;
         endurance = msg.endurance;
         intelligence = msg.intelligence;
+        mana = msg.mana;
+        maxMana = msg.maxMana;
     }
 }
