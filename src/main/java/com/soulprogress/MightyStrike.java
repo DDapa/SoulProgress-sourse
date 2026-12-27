@@ -28,7 +28,6 @@ public final class MightyStrike {
     public static final int COOLDOWN_TICKS = 100;
     public static final int CAST_TICKS = 6;
     public static final double RANGE = 4.0D;
-    private static final float DAMAGE_MULTIPLIER = 2.0F;
     private static final Map<UUID, Long> COOLDOWNS = new HashMap<>();
     private static final Map<UUID, Long> PENDING_CASTS = new HashMap<>();
 
@@ -171,7 +170,7 @@ public final class MightyStrike {
         LivingEntity target = (LivingEntity) hit.getEntity();
         float attackDamage = (float) player.getAttributeValue(
                 net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
-        float damage = Math.max(1.0F, attackDamage * DAMAGE_MULTIPLIER);
+        float damage = Math.max(1.0F, (float) (attackDamage * PlayerProgress.getMightyStrikeDamageMultiplier(player)));
         if (target.hurt(DamageSource.playerAttack(player), damage)) {
             target.knockback(0.55D, -direction.x, -direction.z);
             double hitY = target.getY() + target.getBbHeight() * 0.55D;
