@@ -1,40 +1,36 @@
 package com.soulprogress.client;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.soulprogress.ClientProgressCache;
 import com.soulprogress.NetworkHandler;
 import com.soulprogress.PlayerProgress;
 import com.soulprogress.RequestProgressPacket;
 import com.soulprogress.SkillUpgradePacket;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.TextComponent;
-import net.minecraft.ChatFormatting;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import java.util.Locale;
 
 public class SkillTreeScreen extends Screen {
-    // The background artwork is 1536x1024. We render it at half-size in GUI coordinates.
-    private static final int PANEL_WIDTH = 768;
-    private static final int PANEL_HEIGHT = 512;
-    private static final float UI_SCALE = 0.5F;
-    private static final int GOLD = 0xFFFFD477;
-    private static final int LIGHT = 0xFFF0F4FA;
-    private static final int MUTED = 0xFF9AA9B8;
+    private static final int PANEL_WIDTH = 310;
+    private static final int PANEL_HEIGHT = 218;
 
-    private static final ResourceLocation BACKGROUND =
-            new ResourceLocation("soulprogress", "textures/gui/skills_menu.png");
-    private static final ResourceLocation MIGHTY_STRIKE_ICON =
-            new ResourceLocation("soulprogress", "textures/gui/mighty_strike.png");
-
-    // Four actual square sockets in skills_menu.png.
-    private static final int[] SLOT_X = {91, 242, 394, 546};
-    private static final int SLOT_Y = 96;
-    private static final int SLOT_SIZE = 135;
+    private static final int BORDER = 0xFF777777;
+    private static final int PANEL = 0xFFC6C6C6;
+    private static final int INNER = 0xFF373737;
+    private static final int SLOT = 0xFF8B8B8B;
+    private static final int SLOT_DARK = 0xFF555555;
+    private static final int TEXT = 0xFFFFFFFF;
+    private static final int GOLD = 0xFFFFD76A;
+    private static final int MUTED = 0xFFAAAAAA;
 
     private int selectedSkill = 0;
+    private int left;
+    private int top;
 
     public SkillTreeScreen() {
         super(new TextComponent("Древо умений"));
@@ -42,200 +38,186 @@ public class SkillTreeScreen extends Screen {
 
     @Override
     protected void init() {
+        left = (width - PANEL_WIDTH) / 2;
+        top = (height - PANEL_HEIGHT) / 2;
         NetworkHandler.CHANNEL.sendToServer(new RequestProgressPacket());
     }
 
     @Override
     public void render(PoseStack pose, int mouseX, int mouseY, float partialTick) {
         renderBackground(pose);
+        left = (width - PANEL_WIDTH) / 2;
+        top = (height - PANEL_HEIGHT) / 2;
 
-        int drawWidth = Math.round(PANEL_WIDTH * UI_SCALE);
-        int drawHeight = Math.round(PANEL_HEIGHT * UI_SCALE);
-        int left = (this.width - drawWidth) / 2;
-        int top = (this.height - drawHeight) / 2;
+        // Vanilla-style inventory window: every surface is drawn with GUI primitives.
+        GuiComponent.fill(pose, left - 1, top - 1, left + PANEL_WIDTH + 1, top + PANEL_HEIGHT + 1, 0xFF000000);
+        GuiComponent.fill(pose, left, top, left + PANEL_WIDTH, top + PANEL_HEIGHT, BORDER);
+        GuiComponent.fill(pose, left + 2, top + 2, left + PANEL_WIDTH - 2, top + PANEL_HEIGHT - 2, PANEL);
+        GuiComponent.fill(pose, left + 4, top + 4, left + PANEL_WIDTH - 4, top + PANEL_HEIGHT - 4, INNER);
 
-        pose.pushPose();
-        pose.translate(left, top, 0);
-        pose.scale(UI_SCALE, UI_SCALE, 1.0F);
+        drawCenteredString(pose, font,
+                new TextComponent("ДРЕВО УМЕНИЙ").withStyle(ChatFormatting.BOLD),
+                width / 2, top + 9, GOLD);
 
-        RenderSystem.setShaderTexture(0, BACKGROUND);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        blit(pose, 0, 0, PANEL_WIDTH, PANEL_HEIGHT, 0, 0, 1536, 1024, 1536, 1024);
-
-        drawLargeBoldCentered(pose, "✦ ДРЕВО УМЕНИЙ ✦", 384, 29, 1.45F, GOLD);
-        renderSkillSockets(pose);
-        renderSelectedDetails(pose);
-        renderFooter(pose);
-        renderCloseButton(pose);
-
-        pose.popPose();
+        renderSkillList(pose, mouseX, mouseY);
+        renderSkillDetails(pose, mouseX, mouseY);
+        renderCloseButton(pose, mouseX, mouseY);
         super.render(pose, mouseX, mouseY, partialTick);
     }
 
-
-    private void drawBoldString(PoseStack pose, String text, int x, int y, int color) {
-        drawString(pose, font, new TextComponent(text).withStyle(ChatFormatting.BOLD), x, y, color);
-    }
-
-    private void drawLargeBoldCentered(PoseStack pose, String text, int centerX, int y,
-                                       float scale, int color) {
-        pose.pushPose();
-        pose.translate(centerX, y, 0);
-        pose.scale(scale, scale, 1.0F);
-        drawCenteredString(pose, font,
-                new TextComponent(text).withStyle(ChatFormatting.BOLD), 0, 0, color);
-        pose.popPose();
-    }
-
-    private void renderSkillSockets(PoseStack pose) {
+    private void renderSkillList(PoseStack pose, int mouseX, int mouseY) {
         String[] names = {"Мощный удар", "Умение 2", "Умение 3", "Умение 4"};
         int[] unlockLevels = {1, 3, 6, 10};
+        int listX = left + 10;
+        int listY = top + 31;
+        int rowHeight = 38;
 
         for (int id = 0; id < 4; id++) {
-            int x = SLOT_X[id];
+            int y = listY + id * (rowHeight + 3);
+            boolean selected = selectedSkill == id;
             boolean unlocked = ClientProgressCache.level >= unlockLevels[id];
+            boolean hovered = mouseX >= listX && mouseX <= listX + 96 && mouseY >= y && mouseY <= y + rowHeight;
 
-            // Selection is indicated inside the socket, without covering its gold frame.
-            if (selectedSkill == id) {
-                GuiComponent.fill(pose, x + 12, SLOT_Y + 12, x + SLOT_SIZE - 12,
-                        SLOT_Y + SLOT_SIZE - 12, 0x553F9DD0);
-                GuiComponent.fill(pose, x + 12, SLOT_Y + 12, x + SLOT_SIZE - 12,
-                        SLOT_Y + 15, 0xCC6ACBFF);
+            GuiComponent.fill(pose, listX, y, listX + 96, y + rowHeight, selected ? 0xFF6D879A : SLOT_DARK);
+            GuiComponent.fill(pose, listX + 1, y + 1, listX + 95, y + rowHeight - 1, selected ? 0xFF344D60 : SLOT);
+            if (hovered) {
+                GuiComponent.fill(pose, listX + 1, y + 1, listX + 95, y + 2, 0xFFFFFFFF);
             }
 
             if (id == 0) {
-                RenderSystem.setShaderTexture(0, MIGHTY_STRIKE_ICON);
-                blit(pose, x + 43, SLOT_Y + 38, 0, 0, 0, 48, 48, 256, 256);
+                itemRenderer.renderAndDecorateItem(pose, new ItemStack(Items.IRON_SWORD), listX + 4, y + 10);
             } else {
-                drawCenteredString(pose, font, "?", x + SLOT_SIZE / 2,
-                        SLOT_Y + 53, unlocked ? GOLD : MUTED);
+                drawString(pose, font, "?", listX + 9, y + 13, unlocked ? GOLD : MUTED);
             }
 
-            String levelText;
-            if (!unlocked) {
-                levelText = "Ур. " + unlockLevels[id];
-            } else if (id == 0) {
-                levelText = ClientProgressCache.mightyStrikeLevel + "/10";
-            } else {
-                levelText = "СКОРО";
-            }
-            drawCenteredString(pose, font, levelText, x + SLOT_SIZE / 2,
-                    SLOT_Y + 105, unlocked ? LIGHT : MUTED);
+            drawString(pose, font, names[id], listX + 27, y + 6, unlocked ? TEXT : MUTED);
+            String level = id == 0 && unlocked
+                    ? ClientProgressCache.mightyStrikeLevel + "/10"
+                    : (unlocked ? "Скоро" : "Ур. " + unlockLevels[id]);
+            drawString(pose, font, level, listX + 27, y + 20, unlocked ? GOLD : MUTED);
         }
     }
 
-    private void renderSelectedDetails(PoseStack pose) {
-        // The large lower panel is the detail area in the supplied texture.
-        int iconX = 105;
-        int iconY = 274;
+    private void renderSkillDetails(PoseStack pose, int mouseX, int mouseY) {
+        int x = left + 114;
+        int y = top + 31;
+        int right = left + PANEL_WIDTH - 10;
+        int bottom = top + PANEL_HEIGHT - 10;
 
-        if (selectedSkill == 0) {
-            RenderSystem.setShaderTexture(0, MIGHTY_STRIKE_ICON);
-            blit(pose, iconX + 16, iconY + 13, 0, 0, 0, 72, 72, 256, 256);
-        } else {
-            drawCenteredString(pose, font, "?", iconX + 52, iconY + 40, GOLD);
-        }
+        GuiComponent.fill(pose, x, y, right, bottom, 0xFF202020);
+        GuiComponent.fill(pose, x + 1, y + 1, right - 1, bottom - 1, 0xFF3B3B3B);
 
         int requiredLevel = PlayerProgress.getSkillUnlockLevel(selectedSkill);
         boolean unlocked = ClientProgressCache.level >= requiredLevel;
 
-        if (!unlocked) {
-            drawBoldString(pose, "Умение закрыто", 225, 270, 0xFFFF7777);
-            drawString(pose, font, "Откроется на " + requiredLevel + " уровне персонажа", 225, 290, LIGHT);
-            return;
-        }
+        if (selectedSkill == 0) {
+            itemRenderer.renderAndDecorateItem(pose, new ItemStack(Items.IRON_SWORD), x + 9, y + 9);
+            drawString(pose, font, new TextComponent("МОЩНЫЙ УДАР").withStyle(ChatFormatting.BOLD),
+                    x + 31, y + 10, GOLD);
+            drawString(pose, font, "Мощная электрическая атака", x + 9, y + 34, TEXT);
+            drawString(pose, font, "Требует меч в основной руке", x + 9, y + 47, MUTED);
 
-        if (selectedSkill != 0) {
-            drawBoldString(pose, "Умение " + (selectedSkill + 1), 225, 270, GOLD);
-            drawString(pose, font, "Новое умение появится позже", 225, 292, LIGHT);
-            return;
-        }
+            if (!unlocked) {
+                drawString(pose, font, "Откроется на " + requiredLevel + " уровне", x + 9, y + 68, 0xFFFF7777);
+                return;
+            }
 
-        int skillLevel = Math.max(1, Math.min(10, ClientProgressCache.mightyStrikeLevel));
-        double damage = PlayerProgress.getSkillDamagePercent(skillLevel);
+            int skillLevel = Math.max(1, Math.min(10, ClientProgressCache.mightyStrikeLevel));
+            drawString(pose, font, "Уровень: " + skillLevel + " / 10", x + 9, y + 67, TEXT);
+            drawString(pose, font,
+                    String.format(Locale.ROOT, "Текущий урон: %.2f%%", PlayerProgress.getSkillDamagePercent(skillLevel)),
+                    x + 9, y + 82, GOLD);
 
-        drawBoldString(pose, "МОЩНЫЙ УДАР", 225, 266, GOLD);
-        drawString(pose, font, "Мощная электрическая атака", 225, 286, LIGHT);
-        drawString(pose, font, "Уровень: " + skillLevel + " / 10", 225, 316, LIGHT);
-        drawString(pose, font,
-                String.format(Locale.ROOT, "Урон: %.2f%%", damage), 225, 336, 0xFFFFE6A6);
+            if (skillLevel < 10) {
+                drawString(pose, font,
+                        String.format(Locale.ROOT, "Следующий: %.2f%% урона",
+                                PlayerProgress.getSkillDamagePercent(skillLevel + 1)),
+                        x + 9, y + 98, TEXT);
+                drawString(pose, font,
+                        "Цена: " + PlayerProgress.getSkillUpgradeCost(skillLevel) + " XP",
+                        x + 9, y + 113, GOLD);
+            } else {
+                drawString(pose, font, "Максимальный уровень", x + 9, y + 103, 0xFF83E6A1);
+            }
 
-        if (skillLevel >= 10) {
-            drawString(pose, font, "Максимальный уровень", 470, 316, 0xFF83E6A1);
+            renderUpgradeButton(pose, mouseX, mouseY, x, bottom - 31, unlocked, skillLevel);
         } else {
-            double nextDamage = PlayerProgress.getSkillDamagePercent(skillLevel + 1);
             drawString(pose, font,
-                    String.format(Locale.ROOT, "Следующий уровень: %.2f%%", nextDamage),
-                    470, 286, LIGHT);
-            drawString(pose, font,
-                    "Стоимость: " + PlayerProgress.getSkillUpgradeCost(skillLevel) + " XP",
-                    470, 310, GOLD);
+                    new TextComponent("УМЕНИЕ " + (selectedSkill + 1)).withStyle(ChatFormatting.BOLD),
+                    x + 9, y + 12, GOLD);
+            if (unlocked) {
+                drawString(pose, font, "Это умение появится позже.", x + 9, y + 42, TEXT);
+            } else {
+                drawString(pose, font, "Откроется на " + requiredLevel + " уровне", x + 9, y + 42, MUTED);
+            }
         }
     }
 
-    private void renderFooter(PoseStack pose) {
+    private void renderUpgradeButton(PoseStack pose, int mouseX, int mouseY,
+                                     int panelX, int buttonY, boolean unlocked, int skillLevel) {
+        int buttonWidth = 128;
+        int buttonHeight = 20;
+        int buttonX = panelX + ((PANEL_WIDTH - 114 - buttonWidth) / 2);
+        int cost = skillLevel < 10 ? PlayerProgress.getSkillUpgradeCost(skillLevel) : Integer.MAX_VALUE;
+        boolean canUpgrade = unlocked && skillLevel < 10 && ClientProgressCache.vanillaXpPoints >= cost;
+        boolean hovered = mouseX >= buttonX && mouseX <= buttonX + buttonWidth
+                && mouseY >= buttonY && mouseY <= buttonY + buttonHeight;
+
+        int base = canUpgrade ? (hovered ? 0xFF789B78 : 0xFF557755) : 0xFF555555;
+        GuiComponent.fill(pose, buttonX, buttonY, buttonX + buttonWidth, buttonY + buttonHeight, 0xFF111111);
+        GuiComponent.fill(pose, buttonX + 1, buttonY + 1, buttonX + buttonWidth - 1,
+                buttonY + buttonHeight - 1, base);
+        String label = skillLevel >= 10 ? "МАКСИМУМ" : "УЛУЧШИТЬ";
         drawCenteredString(pose, font,
-                "Доступный опыт: " + ClientProgressCache.vanillaXpPoints + " XP",
-                384, 398, 0xFFFFE6A6);
-
-        int skillLevel = Math.max(1, Math.min(10, ClientProgressCache.mightyStrikeLevel));
-        boolean unlocked = ClientProgressCache.level >= PlayerProgress.getSkillUnlockLevel(selectedSkill);
-        boolean canUpgrade = selectedSkill == 0 && unlocked && skillLevel < 10
-                && ClientProgressCache.vanillaXpPoints >= PlayerProgress.getSkillUpgradeCost(skillLevel);
-        String label = skillLevel >= 10 && selectedSkill == 0 ? "МАКСИМУМ" : "УЛУЧШИТЬ";
-
-        int width = 176, height = 38;
-        int x = (PANEL_WIDTH - width) / 2;
-        int y = 439;
-        GuiComponent.fill(pose, x, y, x + width, y + height, canUpgrade ? 0xFFB87924 : 0xFF66502B);
-        GuiComponent.fill(pose, x + 3, y + 3, x + width - 3, y + height - 3,
-                canUpgrade ? 0xFF0B3151 : 0xFF182334);
-        drawLargeBoldCentered(pose, label, x + width / 2, y + 12, 1.15F,
-                canUpgrade ? GOLD : 0xFF9A927F);
+                new TextComponent(label).withStyle(ChatFormatting.BOLD),
+                buttonX + buttonWidth / 2, buttonY + 6, canUpgrade ? TEXT : MUTED);
     }
 
-    private void renderCloseButton(PoseStack pose) {
-        GuiComponent.fill(pose, 718, 15, 754, 51, 0xFFB87924);
-        GuiComponent.fill(pose, 721, 18, 751, 48, 0xFF0B2542);
-        drawCenteredString(pose, font, "X", 736, 28, GOLD);
+    private void renderCloseButton(PoseStack pose, int mouseX, int mouseY) {
+        int x = left + PANEL_WIDTH - 17;
+        int y = top + 7;
+        boolean hovered = mouseX >= x && mouseX <= x + 10 && mouseY >= y && mouseY <= y + 10;
+        GuiComponent.fill(pose, x, y, x + 10, y + 10, hovered ? 0xFFAA5555 : 0xFF555555);
+        drawCenteredString(pose, font, "x", x + 5, y + 1, TEXT);
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
 
-        int drawWidth = Math.round(PANEL_WIDTH * UI_SCALE);
-        int drawHeight = Math.round(PANEL_HEIGHT * UI_SCALE);
-        int left = (this.width - drawWidth) / 2;
-        int top = (this.height - drawHeight) / 2;
-        double localX = (mouseX - left) / UI_SCALE;
-        double localY = (mouseY - top) / UI_SCALE;
-
-        if (localX >= 718 && localX <= 754 && localY >= 15 && localY <= 51) {
+        int closeX = left + PANEL_WIDTH - 17;
+        int closeY = top + 7;
+        if (mouseX >= closeX && mouseX <= closeX + 10 && mouseY >= closeY && mouseY <= closeY + 10) {
             onClose();
             return true;
         }
 
-        if (localY >= SLOT_Y && localY <= SLOT_Y + SLOT_SIZE) {
-            for (int id = 0; id < 4; id++) {
-                if (localX >= SLOT_X[id] && localX <= SLOT_X[id] + SLOT_SIZE) {
-                    selectedSkill = id;
-                    return true;
-                }
+        int listX = left + 10;
+        int listY = top + 31;
+        int rowHeight = 38;
+        for (int id = 0; id < 4; id++) {
+            int y = listY + id * (rowHeight + 3);
+            if (mouseX >= listX && mouseX <= listX + 96 && mouseY >= y && mouseY <= y + rowHeight) {
+                selectedSkill = id;
+                return true;
             }
         }
 
-        if (localX >= 296 && localX <= 472 && localY >= 439 && localY <= 477
-                && selectedSkill == 0
-                && ClientProgressCache.level >= PlayerProgress.getSkillUnlockLevel(0)
-                && ClientProgressCache.mightyStrikeLevel < 10) {
-            int cost = PlayerProgress.getSkillUpgradeCost(ClientProgressCache.mightyStrikeLevel);
-            if (ClientProgressCache.vanillaXpPoints >= cost) {
+        if (selectedSkill == 0) {
+            int panelX = left + 114;
+            int buttonWidth = 128;
+            int buttonX = panelX + ((PANEL_WIDTH - 114 - buttonWidth) / 2);
+            int buttonY = top + PANEL_HEIGHT - 10 - 31;
+            int skillLevel = Math.max(1, Math.min(10, ClientProgressCache.mightyStrikeLevel));
+            int cost = PlayerProgress.getSkillUpgradeCost(skillLevel);
+            if (mouseX >= buttonX && mouseX <= buttonX + buttonWidth
+                    && mouseY >= buttonY && mouseY <= buttonY + 20
+                    && ClientProgressCache.level >= PlayerProgress.getSkillUnlockLevel(0)
+                    && skillLevel < 10 && ClientProgressCache.vanillaXpPoints >= cost) {
                 NetworkHandler.CHANNEL.sendToServer(new SkillUpgradePacket(0));
+                return true;
             }
-            return true;
         }
-
         return super.mouseClicked(mouseX, mouseY, button);
     }
 
