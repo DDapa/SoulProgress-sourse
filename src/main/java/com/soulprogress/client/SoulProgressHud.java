@@ -113,7 +113,7 @@ public final class SoulProgressHud {
 
         // Draw dynamic Soul XP inside the transparent opening of the supplied PNG frame.
         int frameX = -XP_FRAME_WIDTH / 2;
-        int frameY = -100;
+        int frameY = -90;
         // Keep the fill fully within the inner window of the PNG frame.
         // The previous oversized height let its upper edge peek above the gold rim.
         int xpFillX = frameX + 12;
@@ -139,6 +139,9 @@ public final class SoulProgressHud {
                 0.0F, 0.0F, XP_TEXTURE_WIDTH, XP_TEXTURE_HEIGHT,
                 XP_TEXTURE_WIDTH, XP_TEXTURE_HEIGHT);
         drawCenteredBold(mc, pose, Integer.toString(level), 0, frameY + 19, 0xFFFFE6A0);
+        // Show current Soul XP and the threshold for the next level on the XP bar.
+        drawCentered(mc, pose, ClientProgressCache.xp + " / " + requiredXp,
+                0, xpFillY + 1, 0xFFFFFFFF);
 
         // Draw the live bars slightly oversized and behind their PNG frames.
         // The frame artwork masks the fill edges, preventing transparent gaps.
