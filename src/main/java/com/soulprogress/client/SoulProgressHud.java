@@ -57,6 +57,7 @@ public final class SoulProgressHud {
         // Forge 1.18.2 uses version-specific overlay enum names; match by name
         // to avoid referencing constants that are absent in this Forge mapping.
         if (elementName.contains("HEALTH")
+                || elementName.contains("ARMOR")
                 || elementName.contains("FOOD")
                 || elementName.contains("EXPERIENCE")
                 || elementName.contains("EXPERIENCE_BAR")) {
