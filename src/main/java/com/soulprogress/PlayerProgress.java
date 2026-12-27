@@ -6,6 +6,7 @@ import net.minecraft.world.entity.player.Player;
 
 public final class PlayerProgress {
     private static final String ROOT = "SoulProgressData";
+    private static final String MIGHTY_STRIKE_LEVEL = "skill_mighty_strike";
 
     private PlayerProgress() {}
 
@@ -21,15 +22,13 @@ public final class PlayerProgress {
             data.putInt("endurance", 0);
             data.putInt("intelligence", 0);
             data.putDouble("mana", SoulConfig.BASE_MANA.get());
+            data.putInt(MIGHTY_STRIKE_LEVEL, 1);
             persistent.put(ROOT, data);
         }
         CompoundTag data = persistent.getCompound(ROOT);
-        if (!data.contains("agility")) {
-            data.putInt("agility", data.getInt("speed"));
-        }
-        if (!data.contains("mana")) {
-            data.putDouble("mana", getMaxMana(data));
-        }
+        if (!data.contains("agility")) data.putInt("agility", data.getInt("speed"));
+        if (!data.contains("mana")) data.putDouble("mana", getMaxMana(data));
+        if (!data.contains(MIGHTY_STRIKE_LEVEL)) data.putInt(MIGHTY_STRIKE_LEVEL, 1);
         clampMana(data);
         return data;
     }
@@ -47,25 +46,12 @@ public final class PlayerProgress {
         data.putDouble("mana", Math.max(0.0D, Math.min(maximum, current)));
     }
 
-    /** Returns the player's current mana. Safe to call from other mods. */
-    public static float getMana(Player player) {
-        return (float) get(player).getDouble("mana");
-    }
-
-    /** Returns 100 base mana plus the configured bonus for each Intelligence point. */
-    public static float getMaxMana(Player player) {
-        return getMaxMana(get(player));
-    }
-
-    /** Checks whether the player currently has at least the requested amount of mana. */
+    public static float getMana(Player player) { return (float) get(player).getDouble("mana"); }
+    public static float getMaxMana(Player player) { return getMaxMana(get(player)); }
     public static boolean hasMana(Player player, float amount) {
         return amount >= 0.0F && getMana(player) >= amount;
     }
 
-    /**
-     * Spends mana on the logical server. Returns false if the amount is invalid
-     * or the player does not have enough mana.
-     */
     public static boolean consumeMana(Player player, float amount) {
         if (player.level.isClientSide || !Float.isFinite(amount) || amount < 0.0F) return false;
         CompoundTag data = get(player);
@@ -76,7 +62,6 @@ public final class PlayerProgress {
         return true;
     }
 
-    /** Restores mana on the logical server and returns the amount actually restored. */
     public static float restoreMana(Player player, float amount) {
         if (player.level.isClientSide || !Float.isFinite(amount) || amount <= 0.0F) return 0.0F;
         CompoundTag data = get(player);
@@ -88,7 +73,6 @@ public final class PlayerProgress {
         return restored;
     }
 
-    /** Server-side mana regeneration. Called once per player tick. */
     public static void tickMana(Player player) {
         if (player.level.isClientSide) return;
         CompoundTag data = get(player);
@@ -106,9 +90,7 @@ public final class PlayerProgress {
 
     public static void copy(Player from, Player to) {
         CompoundTag source = from.getPersistentData();
-        if (source.contains(ROOT)) {
-            to.getPersistentData().put(ROOT, source.getCompound(ROOT).copy());
-        }
+        if (source.contains(ROOT)) to.getPersistentData().put(ROOT, source.getCompound(ROOT).copy());
     }
 
     public static int requiredXp(int level) {
@@ -130,17 +112,11 @@ public final class PlayerProgress {
         sync(player);
     }
 
-    /**
-     * Sets an exact SoulProgress level. Raising the level grants points for the
-     * gained levels; lowering it refunds all spent attribute points and resets
-     * the four attributes so they can be distributed again.
-     */
     public static boolean setLevel(ServerPlayer player, int targetLevel) {
         if (targetLevel < 1) return false;
         CompoundTag data = get(player);
         int currentLevel = data.getInt("level");
         if (targetLevel == currentLevel) return true;
-
         int pointsPerLevel = SoulConfig.POINTS_PER_LEVEL.get();
         if (targetLevel > currentLevel) {
             long gainedLevels = (long) targetLevel - currentLevel;
@@ -155,7 +131,6 @@ public final class PlayerProgress {
             data.putInt("points", (int) Math.min(Integer.MAX_VALUE, availablePoints));
             data.putInt("xp", Math.min(data.getInt("xp"), Math.max(0, requiredXp(targetLevel) - 1)));
         }
-
         data.putInt("level", targetLevel);
         clampMana(data);
         sync(player);
@@ -175,12 +150,68 @@ public final class PlayerProgress {
         return true;
     }
 
+    public static int getSkillLevel(Player player, int skillId) {
+        if (skillId == 0) return Math.max(1, Math.min(10, get(player).getInt(MIGHTY_STRIKE_LEVEL)));
+        return 0;
+    }
+
+    public static int getSkillUnlockLevel(int skillId) {
+        switch (skillId) {
+            case 0: return 1;
+            case 1: return 3;
+            case 2: return 6;
+            case 3: return 10;
+            default: return Integer.MAX_VALUE;
+        }
+    }
+
+    /** XP-point price for buying the next Mighty Strike level. */
+    public static int getSkillUpgradeCost(int currentLevel) {
+        if (currentLevel < 1 || currentLevel >= 10) return 0;
+        int cost = 150;
+        for (int level = 2; level < currentLevel + 1; level++) {
+            cost = (int) Math.round(cost * 1.10D);
+        }
+        return cost;
+    }
+
+    public static double getNextSkillDamagePercent(int currentLevel) {
+        if (currentLevel < 1) return 200.0D;
+        return 200.0D * Math.pow(1.10D, currentLevel);
+    }
+
+    /** Exact cumulative damage percentage; no rounding is applied to combat damage. */
+    public static double getSkillDamagePercent(int level) {
+        if (level <= 1) return 200.0D;
+        return 200.0D * Math.pow(1.10D, level - 1);
+    }
+
+    public static double getMightyStrikeDamageMultiplier(Player player) {
+        return getSkillDamagePercent(getSkillLevel(player, 0)) / 100.0D;
+    }
+
+    /** Purchases are validated and charged only on the server using vanilla XP points. */
+    public static boolean upgradeSkill(ServerPlayer player, int skillId) {
+        CompoundTag data = get(player);
+        int soulLevel = data.getInt("level");
+        if (skillId != 0 || soulLevel < getSkillUnlockLevel(skillId)) return false;
+        int currentLevel = getSkillLevel(player, skillId);
+        if (currentLevel >= 10) return false;
+        int cost = getSkillUpgradeCost(currentLevel);
+        if (player.totalExperience < cost) return false;
+        player.giveExperiencePoints(-cost);
+        data.putInt(MIGHTY_STRIKE_LEVEL, currentLevel + 1);
+        sync(player);
+        return true;
+    }
+
     public static SyncProgressPacket snapshot(Player player) {
         CompoundTag data = get(player);
         int level = data.getInt("level");
         return new SyncProgressPacket(level, data.getInt("xp"), requiredXp(level), data.getInt("points"),
                 data.getInt("strength"), data.getInt("agility"), data.getInt("endurance"),
-                data.getInt("intelligence"), (float) data.getDouble("mana"), getMaxMana(data));
+                data.getInt("intelligence"), (float) data.getDouble("mana"), getMaxMana(data),
+                getSkillLevel(player, 0), player.totalExperience);
     }
 
     public static void sync(Player player) {

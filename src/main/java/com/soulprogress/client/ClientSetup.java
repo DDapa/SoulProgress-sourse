@@ -19,6 +19,10 @@ public class ClientSetup {
     public static final KeyMapping OPEN_MENU = new KeyMapping(
             "key.soulprogress.open_menu", GLFW.GLFW_KEY_O, "key.categories.soulprogress"
     );
+    // On a standard Russian keyboard layout, the physical I key is the Cyrillic "Ш" key.
+    public static final KeyMapping OPEN_SKILLS_MENU = new KeyMapping(
+            "key.soulprogress.open_skills_menu", GLFW.GLFW_KEY_I, "key.categories.soulprogress"
+    );
     public static final KeyMapping ABILITY_SLOT_1 = new KeyMapping(
             "key.soulprogress.ability_slot_1", GLFW.GLFW_KEY_F1, "key.categories.soulprogress"
     );
@@ -33,6 +37,7 @@ public class ClientSetup {
     public static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
             ClientRegistry.registerKeyBinding(OPEN_MENU);
+            ClientRegistry.registerKeyBinding(OPEN_SKILLS_MENU);
             ClientRegistry.registerKeyBinding(ABILITY_SLOT_1);
             ClientRegistry.registerKeyBinding(ABILITY_SLOT_2);
             ClientRegistry.registerKeyBinding(ABILITY_SLOT_3);
@@ -63,6 +68,12 @@ public class ClientSetup {
             while (OPEN_MENU.consumeClick()) {
                 if (mc.player != null && mc.screen == null) {
                     mc.setScreen(new ProgressScreen());
+                }
+            }
+
+            while (OPEN_SKILLS_MENU.consumeClick()) {
+                if (mc.player != null && mc.screen == null) {
+                    mc.setScreen(new SkillTreeScreen());
                 }
             }
 
