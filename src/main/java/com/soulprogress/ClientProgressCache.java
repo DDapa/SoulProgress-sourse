@@ -11,6 +11,8 @@ public final class ClientProgressCache {
     public static int intelligence;
     public static float mana = 100.0F;
     public static float maxMana = 100.0F;
+    public static float abilityCooldownTicks;
+    public static float abilityCastTicks;
 
     private ClientProgressCache() {}
 

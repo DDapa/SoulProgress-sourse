@@ -1,6 +1,8 @@
 package com.soulprogress.client;
 
 import com.soulprogress.SoulProgress;
+import com.soulprogress.NetworkHandler;
+import com.soulprogress.MightyStrikePacket;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -62,8 +64,11 @@ public class ClientSetup {
                 }
             }
 
-            // Registered for the future ability system; no abilities are assigned yet.
-            while (ABILITY_SLOT_1.consumeClick()) { }
+            while (ABILITY_SLOT_1.consumeClick()) {
+                if (mc.player != null && mc.level != null && mc.screen == null) {
+                    NetworkHandler.CHANNEL.sendToServer(new MightyStrikePacket());
+                }
+            }
             while (ABILITY_SLOT_2.consumeClick()) { }
             while (ABILITY_SLOT_3.consumeClick()) { }
         }

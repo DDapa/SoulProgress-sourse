@@ -3,12 +3,15 @@ package com.soulprogress.client;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.soulprogress.ClientProgressCache;
+import com.soulprogress.MightyStrike;
 import com.soulprogress.SoulProgress;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.client.gui.ForgeIngameGui;
@@ -98,6 +101,10 @@ public final class SoulProgressHud {
         shownHealth += (health - shownHealth) * (1.0F - (float) Math.exp(-delta * 12.0F));
         shownXp += (xp - shownXp) * (1.0F - (float) Math.exp(-delta * 7.0F));
         shownMana += (mana - shownMana) * (1.0F - (float) Math.exp(-delta * 9.0F));
+        ClientProgressCache.abilityCooldownTicks = Math.max(0.0F,
+                ClientProgressCache.abilityCooldownTicks - delta * 20.0F);
+        ClientProgressCache.abilityCastTicks = Math.max(0.0F,
+                ClientProgressCache.abilityCastTicks - delta * 20.0F);
         drawBottomHud(mc, player, event.getMatrixStack(), now, health, maxHealth,
                 shownHealth, shownXp, requiredXp, mana, maxMana, shownMana, level);
         lastFrameAt = now;
@@ -183,6 +190,26 @@ public final class SoulProgressHud {
             GuiComponent.fill(pose, x + 1, -19, x + SLOT_SIZE - 1, -1, 0xFFD6A64D);
             GuiComponent.fill(pose, x + 2, -18, x + SLOT_SIZE - 2, -2, 0xFF292333);
             GuiComponent.fill(pose, x + 3, -17, x + SLOT_SIZE - 3, -3, 0xCC101018);
+            if (i == 0) {
+                // First ability slot is assigned to Mighty Strike (F1).
+                mc.getItemRenderer().renderAndDecorateItem(new ItemStack(Items.IRON_SWORD),
+                        x + 5, -18);
+                float cooldown = ClientProgressCache.abilityCooldownTicks;
+                float casting = ClientProgressCache.abilityCastTicks;
+                if (cooldown > 0.0F) {
+                    int coverHeight = Mth.clamp(Math.round(16.0F
+                            * cooldown / MightyStrike.COOLDOWN_TICKS), 0, 16);
+                    GuiComponent.fill(pose, x + 2, -2 - coverHeight,
+                            x + SLOT_SIZE - 2, -2, 0x99000000);
+                    drawCentered(mc, pose, String.format(Locale.ROOT, "%.1f",
+                            cooldown / 20.0F), x + SLOT_SIZE / 2, -13, 0xFFFFFFFF);
+                }
+                if (casting > 0.0F) {
+                    GuiComponent.fill(pose, x + 1, -19, x + SLOT_SIZE - 1, -18, 0xFFFFE078);
+                    GuiComponent.fill(pose, x + 1, -2, x + SLOT_SIZE - 1, -1, 0xFFFFE078);
+                }
+                drawCentered(mc, pose, "F1", x + SLOT_SIZE / 2, -29, 0xFFFFE6A0);
+            }
         }
 
         float damagePulse = pulse(now, lastDamageAt, 650L);
