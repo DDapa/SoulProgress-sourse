@@ -10,6 +10,7 @@ import com.soulprogress.SkillUpgradePacket;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.TextComponent;
+import net.minecraft.ChatFormatting;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.Locale;
@@ -61,7 +62,7 @@ public class SkillTreeScreen extends Screen {
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         blit(pose, 0, 0, PANEL_WIDTH, PANEL_HEIGHT, 0, 0, 1536, 1024, 1536, 1024);
 
-        drawCenteredString(pose, font, "✦ ДРЕВО УМЕНИЙ ✦", 384, 38, GOLD);
+        drawLargeBoldCentered(pose, "✦ ДРЕВО УМЕНИЙ ✦", 384, 29, 1.45F, GOLD);
         renderSkillSockets(pose);
         renderSelectedDetails(pose);
         renderFooter(pose);
@@ -69,6 +70,21 @@ public class SkillTreeScreen extends Screen {
 
         pose.popPose();
         super.render(pose, mouseX, mouseY, partialTick);
+    }
+
+
+    private void drawBoldString(PoseStack pose, String text, int x, int y, int color) {
+        drawString(pose, font, new TextComponent(text).withStyle(ChatFormatting.BOLD), x, y, color);
+    }
+
+    private void drawLargeBoldCentered(PoseStack pose, String text, int centerX, int y,
+                                       float scale, int color) {
+        pose.pushPose();
+        pose.translate(centerX, y, 0);
+        pose.scale(scale, scale, 1.0F);
+        drawCenteredString(pose, font,
+                new TextComponent(text).withStyle(ChatFormatting.BOLD), 0, 0, color);
+        pose.popPose();
     }
 
     private void renderSkillSockets(PoseStack pose) {
@@ -124,13 +140,13 @@ public class SkillTreeScreen extends Screen {
         boolean unlocked = ClientProgressCache.level >= requiredLevel;
 
         if (!unlocked) {
-            drawString(pose, font, "Умение закрыто", 225, 270, 0xFFFF7777);
+            drawBoldString(pose, "Умение закрыто", 225, 270, 0xFFFF7777);
             drawString(pose, font, "Откроется на " + requiredLevel + " уровне персонажа", 225, 290, LIGHT);
             return;
         }
 
         if (selectedSkill != 0) {
-            drawString(pose, font, "Умение " + (selectedSkill + 1), 225, 270, GOLD);
+            drawBoldString(pose, "Умение " + (selectedSkill + 1), 225, 270, GOLD);
             drawString(pose, font, "Новое умение появится позже", 225, 292, LIGHT);
             return;
         }
@@ -138,7 +154,7 @@ public class SkillTreeScreen extends Screen {
         int skillLevel = Math.max(1, Math.min(10, ClientProgressCache.mightyStrikeLevel));
         double damage = PlayerProgress.getSkillDamagePercent(skillLevel);
 
-        drawString(pose, font, "МОЩНЫЙ УДАР", 225, 266, GOLD);
+        drawBoldString(pose, "МОЩНЫЙ УДАР", 225, 266, GOLD);
         drawString(pose, font, "Мощная электрическая атака", 225, 286, LIGHT);
         drawString(pose, font, "Уровень: " + skillLevel + " / 10", 225, 316, LIGHT);
         drawString(pose, font,
@@ -160,7 +176,7 @@ public class SkillTreeScreen extends Screen {
     private void renderFooter(PoseStack pose) {
         drawCenteredString(pose, font,
                 "Доступный опыт: " + ClientProgressCache.vanillaXpPoints + " XP",
-                384, 414, 0xFFFFE6A6);
+                384, 398, 0xFFFFE6A6);
 
         int skillLevel = Math.max(1, Math.min(10, ClientProgressCache.mightyStrikeLevel));
         boolean unlocked = ClientProgressCache.level >= PlayerProgress.getSkillUnlockLevel(selectedSkill);
@@ -168,11 +184,13 @@ public class SkillTreeScreen extends Screen {
                 && ClientProgressCache.vanillaXpPoints >= PlayerProgress.getSkillUpgradeCost(skillLevel);
         String label = skillLevel >= 10 && selectedSkill == 0 ? "МАКСИМУМ" : "УЛУЧШИТЬ";
 
-        int x = 315, y = 438, width = 138, height = 40;
+        int width = 176, height = 38;
+        int x = (PANEL_WIDTH - width) / 2;
+        int y = 439;
         GuiComponent.fill(pose, x, y, x + width, y + height, canUpgrade ? 0xFFB87924 : 0xFF66502B);
         GuiComponent.fill(pose, x + 3, y + 3, x + width - 3, y + height - 3,
                 canUpgrade ? 0xFF0B3151 : 0xFF182334);
-        drawCenteredString(pose, font, label, x + width / 2, y + 15,
+        drawLargeBoldCentered(pose, label, x + width / 2, y + 12, 1.15F,
                 canUpgrade ? GOLD : 0xFF9A927F);
     }
 
@@ -207,7 +225,7 @@ public class SkillTreeScreen extends Screen {
             }
         }
 
-        if (localX >= 315 && localX <= 453 && localY >= 438 && localY <= 478
+        if (localX >= 296 && localX <= 472 && localY >= 439 && localY <= 477
                 && selectedSkill == 0
                 && ClientProgressCache.level >= PlayerProgress.getSkillUnlockLevel(0)
                 && ClientProgressCache.mightyStrikeLevel < 10) {
