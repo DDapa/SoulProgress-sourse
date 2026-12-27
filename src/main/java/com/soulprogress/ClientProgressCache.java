@@ -11,6 +11,8 @@ public final class ClientProgressCache {
     public static int intelligence;
     public static float mana = 100.0F;
     public static float maxMana = 100.0F;
+    public static int mightyStrikeLevel = 1;
+    public static int vanillaXpPoints;
     public static float abilityCooldownTicks;
     public static float abilityCastTicks;
 
@@ -27,5 +29,7 @@ public final class ClientProgressCache {
         intelligence = msg.intelligence;
         mana = msg.mana;
         maxMana = msg.maxMana;
+        mightyStrikeLevel = msg.mightyStrikeLevel;
+        vanillaXpPoints = msg.vanillaXpPoints;
     }
 }
