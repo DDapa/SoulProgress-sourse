@@ -24,14 +24,18 @@ public class ClientSetup {
     public static final KeyMapping OPEN_SKILLS_MENU = new KeyMapping(
             "key.soulprogress.open_skills_menu", GLFW.GLFW_KEY_I, "key.categories.soulprogress"
     );
+    // Ability hotkeys replace vanilla hotbar selection keys 1-4.
     public static final KeyMapping ABILITY_SLOT_1 = new KeyMapping(
-            "key.soulprogress.ability_slot_1", GLFW.GLFW_KEY_F1, "key.categories.soulprogress"
+            "key.soulprogress.ability_slot_1", GLFW.GLFW_KEY_1, "key.categories.soulprogress"
     );
     public static final KeyMapping ABILITY_SLOT_2 = new KeyMapping(
-            "key.soulprogress.ability_slot_2", GLFW.GLFW_KEY_F2, "key.categories.soulprogress"
+            "key.soulprogress.ability_slot_2", GLFW.GLFW_KEY_2, "key.categories.soulprogress"
     );
     public static final KeyMapping ABILITY_SLOT_3 = new KeyMapping(
-            "key.soulprogress.ability_slot_3", GLFW.GLFW_KEY_F3, "key.categories.soulprogress"
+            "key.soulprogress.ability_slot_3", GLFW.GLFW_KEY_3, "key.categories.soulprogress"
+    );
+    public static final KeyMapping ABILITY_SLOT_4 = new KeyMapping(
+            "key.soulprogress.ability_slot_4", GLFW.GLFW_KEY_4, "key.categories.soulprogress"
     );
 
     @SubscribeEvent
@@ -42,7 +46,8 @@ public class ClientSetup {
             ClientRegistry.registerKeyBinding(ABILITY_SLOT_1);
             ClientRegistry.registerKeyBinding(ABILITY_SLOT_2);
             ClientRegistry.registerKeyBinding(ABILITY_SLOT_3);
-            disableVanillaHideGui();
+            ClientRegistry.registerKeyBinding(ABILITY_SLOT_4);
+            disableConflictingVanillaKeys();
         });
     }
 
@@ -51,12 +56,17 @@ public class ClientSetup {
      * hide-GUI action. Unbind the vanilla mapping entirely so it cannot toggle
      * the HUD even if the user's options.txt still contains the default F1 key.
      */
-    private static void disableVanillaHideGui() {
+    private static void disableConflictingVanillaKeys() {
         Minecraft mc = Minecraft.getInstance();
         boolean changed = false;
         for (KeyMapping mapping : mc.options.keyMappings) {
-            if ("key.hideGui".equals(mapping.getName())
-                    && !InputConstants.UNKNOWN.equals(mapping.getKey())) {
+            String name = mapping.getName();
+            boolean conflicts = name.equals("key.hotbar.1")
+                    || name.equals("key.hotbar.2")
+                    || name.equals("key.hotbar.3")
+                    || name.equals("key.hotbar.4")
+                    || name.equals("key.hideGui");
+            if (conflicts && !InputConstants.UNKNOWN.equals(mapping.getKey())) {
                 mapping.setKey(InputConstants.UNKNOWN);
                 changed = true;
             }
@@ -72,7 +82,7 @@ public class ClientSetup {
         @SubscribeEvent
         public static void onClientTick(TickEvent.ClientTickEvent event) {
             if (event.phase == TickEvent.Phase.START) {
-                disableVanillaHideGui();
+                disableConflictingVanillaKeys();
             }
         }
 
@@ -98,6 +108,7 @@ public class ClientSetup {
             }
             while (ABILITY_SLOT_2.consumeClick()) { }
             while (ABILITY_SLOT_3.consumeClick()) { }
+            while (ABILITY_SLOT_4.consumeClick()) { }
         }
     }
 }
