@@ -36,8 +36,9 @@ public class ClientSetup {
             ClientRegistry.registerKeyBinding(ABILITY_SLOT_1);
             ClientRegistry.registerKeyBinding(ABILITY_SLOT_2);
             ClientRegistry.registerKeyBinding(ABILITY_SLOT_3);
-            // Unbind vanilla F1 only after our ability mapping has been registered.
-            // This prevents the same physical key from toggling the vanilla HUD.
+            // Move the vanilla hide-HUD action away from F1 after all mod bindings exist.
+            // F12 is deliberately used instead of UNKNOWN to avoid a stale F1 mapping
+            // surviving in the active KeyMapping lookup table on some 1.18.2 setups.
             disableVanillaHotkeys();
         });
     }
@@ -46,10 +47,8 @@ public class ClientSetup {
         Minecraft mc = Minecraft.getInstance();
         for (KeyMapping mapping : mc.options.keyMappings) {
             String name = mapping.getName();
-            if ("key.hideGui".equals(name)
-                    || "key.screenshot".equals(name)
-                    || "key.debug".equals(name)) {
-                mapping.setKey(InputConstants.UNKNOWN);
+            if ("key.hideGui".equals(name)) {
+                mapping.setKey(InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_F12));
             }
         }
         KeyMapping.resetMapping();
