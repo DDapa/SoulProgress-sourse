@@ -10,6 +10,7 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.ClientRegistry;
 import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import org.lwjgl.glfw.GLFW;
@@ -52,16 +53,29 @@ public class ClientSetup {
      */
     private static void disableVanillaHideGui() {
         Minecraft mc = Minecraft.getInstance();
+        boolean changed = false;
         for (KeyMapping mapping : mc.options.keyMappings) {
-            if ("key.hideGui".equals(mapping.getName())) {
+            if ("key.hideGui".equals(mapping.getName())
+                    && !InputConstants.UNKNOWN.equals(mapping.getKey())) {
                 mapping.setKey(InputConstants.UNKNOWN);
+                changed = true;
             }
         }
-        KeyMapping.resetMapping();
+        if (changed) {
+            KeyMapping.resetMapping();
+        }
     }
 
     @Mod.EventBusSubscriber(modid = SoulProgress.MOD_ID, value = Dist.CLIENT)
     public static class ForgeEvents {
+        // Re-apply after options/key mappings are loaded or changed: vanilla F1 must never regain control.
+        @SubscribeEvent
+        public static void onClientTick(TickEvent.ClientTickEvent event) {
+            if (event.phase == TickEvent.Phase.START) {
+                disableVanillaHideGui();
+            }
+        }
+
         @SubscribeEvent
         public static void onKeyInput(InputEvent.KeyInputEvent event) {
             Minecraft mc = Minecraft.getInstance();
