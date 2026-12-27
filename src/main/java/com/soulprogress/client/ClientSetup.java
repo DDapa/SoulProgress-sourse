@@ -52,9 +52,8 @@ public class ClientSetup {
     }
 
     /**
-     * F1 belongs to SoulProgress (Mighty Strike), not to Minecraft's vanilla
-     * hide-GUI action. Unbind the vanilla mapping entirely so it cannot toggle
-     * the HUD even if the user's options.txt still contains the default F1 key.
+     * Unbind vanilla hotbar slots 1-4 and the old F1 hide-GUI mapping so
+     * vanilla controls cannot conflict with SoulProgress ability inputs.
      */
     private static void disableConflictingVanillaKeys() {
         Minecraft mc = Minecraft.getInstance();
