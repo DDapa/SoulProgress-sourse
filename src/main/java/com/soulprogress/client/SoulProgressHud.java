@@ -173,10 +173,10 @@ public final class SoulProgressHud {
         int slotsLeft = -(3 * SLOT_SIZE + 2 * SLOT_GAP) / 2;
         for (int i = 0; i < 3; i++) {
             int x = slotsLeft + i * (SLOT_SIZE + SLOT_GAP);
-            GuiComponent.fill(pose, x - 1, -21, x + SLOT_SIZE + 1, 1, 0xFF08070B);
-            GuiComponent.fill(pose, x, -20, x + SLOT_SIZE, 0, 0xFFD6A64D);
-            GuiComponent.fill(pose, x + 1, -19, x + SLOT_SIZE - 1, -1, 0xFF292333);
-            GuiComponent.fill(pose, x + 2, -18, x + SLOT_SIZE - 2, -2, 0xCC101018);
+            GuiComponent.fill(pose, x, -20, x + SLOT_SIZE, 0, 0xFF08070B);
+            GuiComponent.fill(pose, x + 1, -19, x + SLOT_SIZE - 1, -1, 0xFFD6A64D);
+            GuiComponent.fill(pose, x + 2, -18, x + SLOT_SIZE - 2, -2, 0xFF292333);
+            GuiComponent.fill(pose, x + 3, -17, x + SLOT_SIZE - 3, -3, 0xCC101018);
         }
 
         float damagePulse = pulse(now, lastDamageAt, 650L);
