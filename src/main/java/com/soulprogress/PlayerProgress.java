@@ -190,7 +190,27 @@ public final class PlayerProgress {
         return getSkillDamagePercent(getSkillLevel(player, 0)) / 100.0D;
     }
 
-    /** Purchases are validated and charged only on the server using vanilla XP points. */
+    /**
+     * Returns the player's currently spendable vanilla XP points (level bar + progress).
+     * Player.totalExperience is lifetime-earned XP and must never be used as a wallet.
+     */
+    public static int getAvailableVanillaXp(Player player) {
+        int level = Math.max(0, player.experienceLevel);
+        long total;
+        if (level <= 16) {
+            total = (long) level * level + 6L * level;
+        } else if (level <= 31) {
+            total = Math.round(2.5D * level * level - 40.5D * level + 360.0D);
+        } else {
+            total = Math.round(4.5D * level * level - 162.5D * level + 2220.0D);
+        }
+        int nextLevelCost = level >= 30 ? 112 + (level - 30) * 9
+                : level >= 15 ? 37 + (level - 15) * 5 : 7 + level * 2;
+        total += (long) Math.floor(player.experienceProgress * nextLevelCost);
+        return (int) Math.max(0L, Math.min(Integer.MAX_VALUE, total));
+    }
+
+    /** Purchases are validated and charged only on the server using currently spendable XP points. */
     public static boolean upgradeSkill(ServerPlayer player, int skillId) {
         CompoundTag data = get(player);
         int soulLevel = data.getInt("level");
@@ -198,7 +218,7 @@ public final class PlayerProgress {
         int currentLevel = getSkillLevel(player, skillId);
         if (currentLevel >= 10) return false;
         int cost = getSkillUpgradeCost(currentLevel);
-        if (player.totalExperience < cost) return false;
+        if (getAvailableVanillaXp(player) < cost) return false;
         player.giveExperiencePoints(-cost);
         data.putInt(MIGHTY_STRIKE_LEVEL, currentLevel + 1);
         sync(player);
@@ -211,7 +231,7 @@ public final class PlayerProgress {
         return new SyncProgressPacket(level, data.getInt("xp"), requiredXp(level), data.getInt("points"),
                 data.getInt("strength"), data.getInt("agility"), data.getInt("endurance"),
                 data.getInt("intelligence"), (float) data.getDouble("mana"), getMaxMana(data),
-                getSkillLevel(player, 0), player.totalExperience);
+                getSkillLevel(player, 0), getAvailableVanillaXp(player));
     }
 
     public static void sync(Player player) {
