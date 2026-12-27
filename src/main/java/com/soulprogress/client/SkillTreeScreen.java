@@ -85,7 +85,7 @@ public class SkillTreeScreen extends Screen {
             }
 
             if (id == 0) {
-                itemRenderer.renderAndDecorateItem(pose, new ItemStack(Items.IRON_SWORD), listX + 4, y + 10);
+                itemRenderer.renderAndDecorateItem(new ItemStack(Items.IRON_SWORD), listX + 4, y + 10);
             } else {
                 drawString(pose, font, "?", listX + 9, y + 13, unlocked ? GOLD : MUTED);
             }
@@ -111,7 +111,7 @@ public class SkillTreeScreen extends Screen {
         boolean unlocked = ClientProgressCache.level >= requiredLevel;
 
         if (selectedSkill == 0) {
-            itemRenderer.renderAndDecorateItem(pose, new ItemStack(Items.IRON_SWORD), x + 9, y + 9);
+            itemRenderer.renderAndDecorateItem(new ItemStack(Items.IRON_SWORD), x + 9, y + 9);
             drawString(pose, font, new TextComponent("МОЩНЫЙ УДАР").withStyle(ChatFormatting.BOLD),
                     x + 31, y + 10, GOLD);
             drawString(pose, font, "Мощная электрическая атака", x + 9, y + 34, TEXT);
