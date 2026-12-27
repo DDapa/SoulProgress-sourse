@@ -29,6 +29,8 @@ public final class NetworkHandler {
                 MightyStrikePacket::encode, MightyStrikePacket::decode, MightyStrikePacket::handle);
         CHANNEL.registerMessage(packetId++, AbilitySyncPacket.class,
                 AbilitySyncPacket::encode, AbilitySyncPacket::decode, AbilitySyncPacket::handle);
+        CHANNEL.registerMessage(packetId++, SkillUpgradePacket.class,
+                SkillUpgradePacket::encode, SkillUpgradePacket::decode, SkillUpgradePacket::handle);
     }
 
     public static void sync(ServerPlayer player) {
