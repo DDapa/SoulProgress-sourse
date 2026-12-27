@@ -11,6 +11,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -59,6 +60,8 @@ public final class MightyStrike {
         COOLDOWNS.put(id, gameTime + COOLDOWN_TICKS);
         PENDING_CASTS.put(id, gameTime + CAST_TICKS);
         sendState(player, COOLDOWN_TICKS, CAST_TICKS);
+        // Broadcast the actual sword-arm swing to the owner and nearby players.
+        player.swing(InteractionHand.MAIN_HAND, true);
         player.level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.8F, 0.85F);
     }
