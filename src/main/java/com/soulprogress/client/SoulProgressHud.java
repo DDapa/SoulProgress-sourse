@@ -52,6 +52,16 @@ public final class SoulProgressHud {
     private SoulProgressHud() {}
 
     @SubscribeEvent
+    public static void onHideVanillaHudBars(RenderGameOverlayEvent.Pre event) {
+        RenderGameOverlayEvent.ElementType type = event.getType();
+        if (type == RenderGameOverlayEvent.ElementType.HEALTH
+                || type == RenderGameOverlayEvent.ElementType.FOOD
+                || type == RenderGameOverlayEvent.ElementType.EXPERIENCE) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
     public static void onRenderOverlay(RenderGameOverlayEvent.Post event) {
         if (event.getType() != RenderGameOverlayEvent.ElementType.ALL) return;
         Minecraft mc = Minecraft.getInstance();
@@ -96,7 +106,7 @@ public final class SoulProgressHud {
 
         pose.pushPose();
         // Keep the RPG panel centered just above the vanilla hotbar.
-        pose.translate(centerX, screenHeight - 44.0D, 0.0D);
+        pose.translate(centerX, screenHeight - 34.0D, 0.0D);
         pose.scale(UI_SCALE, UI_SCALE, 1.0F);
 
         // Draw dynamic Soul XP inside the transparent opening of the supplied PNG frame.
