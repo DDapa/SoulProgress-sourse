@@ -1,8 +1,9 @@
 {
   "key.soulprogress.open_menu": "Открыть меню SoulProgress",
   "key.soulprogress.open_skills_menu": "Открыть меню умений (Ш)",
-  "key.soulprogress.ability_slot_1": "Мощный удар",
-  "key.soulprogress.ability_slot_2": "Способность в ячейке 2",
-  "key.soulprogress.ability_slot_3": "Способность в ячейке 3",
+  "key.soulprogress.ability_slot_1": "Навык 1 — Мощный удар",
+  "key.soulprogress.ability_slot_2": "Навык 2",
+  "key.soulprogress.ability_slot_3": "Навык 3",
+  "key.soulprogress.ability_slot_4": "Навык 4",
   "key.categories.soulprogress": "SoulProgress"
 }
