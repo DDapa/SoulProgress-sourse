@@ -116,18 +116,18 @@ public class SkillTreeScreen extends Screen {
         }
 
         int skillLevel = Math.max(1, Math.min(10, ClientProgressCache.mightyStrikeLevel));
-        int damage = PlayerProgress.getSkillDamagePercent(skillLevel);
-        int nextDamage = PlayerProgress.getSkillDamagePercent(skillLevel + 1);
+        double damage = PlayerProgress.getSkillDamagePercent(skillLevel);
+        double nextDamage = PlayerProgress.getSkillDamagePercent(skillLevel + 1);
         int cost = PlayerProgress.getSkillUpgradeCost(skillLevel);
         drawCenteredString(pose, this.font, "МОЩНЫЙ УДАР", 94, 174, TEXT_GOLD);
         drawCenteredString(pose, this.font, "Уровень: " + skillLevel + " / 10", 94, 190, TEXT_LIGHT);
-        drawCenteredString(pose, this.font, "Урон: " + damage + "%", 94, 205, 0xFFFFE6A6);
+        drawCenteredString(pose, this.font, String.format(java.util.Locale.ROOT, "Урон: %.2f%%", damage), 94, 205, 0xFFFFE6A6);
 
         if (skillLevel >= 10) {
             drawCenteredString(pose, this.font, "Максимальный уровень", 220, 245, 0xFF83E6A1);
             drawButton(pose, "МАКСИМУМ", false);
         } else {
-            drawCenteredString(pose, this.font, "Следующий: " + nextDamage + "%", 220, 237, TEXT_LIGHT);
+            drawCenteredString(pose, this.font, String.format(java.util.Locale.ROOT, "Следующий: %.2f%%", nextDamage), 220, 237, TEXT_LIGHT);
             drawCenteredString(pose, this.font, "Стоимость: " + cost + " XP", 220, 250, TEXT_GOLD);
             drawButton(pose, "УЛУЧШИТЬ", ClientProgressCache.vanillaXpPoints >= cost);
         }
