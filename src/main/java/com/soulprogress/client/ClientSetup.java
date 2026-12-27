@@ -32,11 +32,13 @@ public class ClientSetup {
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
-            disableVanillaHotkeys();
             ClientRegistry.registerKeyBinding(OPEN_MENU);
             ClientRegistry.registerKeyBinding(ABILITY_SLOT_1);
             ClientRegistry.registerKeyBinding(ABILITY_SLOT_2);
             ClientRegistry.registerKeyBinding(ABILITY_SLOT_3);
+            // Unbind vanilla F1 only after our ability mapping has been registered.
+            // This prevents the same physical key from toggling the vanilla HUD.
+            disableVanillaHotkeys();
         });
     }
 
