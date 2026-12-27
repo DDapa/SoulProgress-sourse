@@ -7,7 +7,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.SwordItem;
@@ -60,7 +59,6 @@ public final class MightyStrike {
         COOLDOWNS.put(id, gameTime + COOLDOWN_TICKS);
         PENDING_CASTS.put(id, gameTime + CAST_TICKS);
         sendState(player, COOLDOWN_TICKS, CAST_TICKS);
-        // Broadcast the actual sword-arm swing to the owner and nearby players.
         player.swing(InteractionHand.MAIN_HAND, true);
         player.level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.8F, 0.85F);
@@ -72,7 +70,12 @@ public final class MightyStrike {
         ServerPlayer player = (ServerPlayer) event.player;
         UUID id = player.getUUID();
         Long finishAt = PENDING_CASTS.get(id);
-        if (finishAt == null || player.level.getGameTime() < finishAt) return;
+        if (finishAt == null) return;
+
+        if (player.level.getGameTime() < finishAt) {
+            emitBladeCharge(player);
+            return;
+        }
 
         PENDING_CASTS.remove(id);
         performStrike(player);
@@ -87,6 +90,29 @@ public final class MightyStrike {
         PENDING_CASTS.remove(id);
     }
 
+    /**
+     * A tight electric corona around the main-hand blade during the short wind-up.
+     * Server particles are visible to nearby players as well as the caster.
+     */
+    private static void emitBladeCharge(ServerPlayer player) {
+        ServerLevel level = (ServerLevel) player.level;
+        Vec3 look = player.getLookAngle().normalize();
+        Vec3 hand = player.getEyePosition().add(look.scale(0.58D)).add(0.0D, -0.28D, 0.0D);
+        Vec3 side = new Vec3(-look.z, 0.0D, look.x);
+        if (side.lengthSqr() < 0.001D) side = new Vec3(1.0D, 0.0D, 0.0D);
+        side = side.normalize();
+
+        for (int i = 0; i < 4; i++) {
+            double offset = (i - 1.5D) * 0.12D;
+            Vec3 point = hand.add(side.scale(offset))
+                    .add(0.0D, (i % 2 == 0 ? 0.10D : -0.10D), 0.0D);
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK,
+                    point.x, point.y, point.z, 2, 0.025D, 0.025D, 0.025D, 0.01D);
+            level.sendParticles(ParticleTypes.END_ROD,
+                    point.x, point.y, point.z, 1, 0.015D, 0.015D, 0.015D, 0.0D);
+        }
+    }
+
     private static void performStrike(ServerPlayer player) {
         ServerLevel level = (ServerLevel) player.level;
         Vec3 direction = player.getLookAngle().normalize();
@@ -98,17 +124,46 @@ public final class MightyStrike {
                 entity -> entity instanceof LivingEntity && entity.isAlive()
                         && entity != player && !entity.isSpectator(), 0.0D);
 
-        // A short particle trail makes the strike visible even when it misses.
-        for (int i = 1; i <= 8; i++) {
-            Vec3 point = player.position().add(direction.scale(i * 0.42D)).add(0.0D, 0.9D, 0.0D);
-            level.sendParticles(ParticleTypes.CLOUD, point.x, point.y, point.z,
-                    2, 0.07D, 0.08D, 0.07D, 0.015D);
+        // A curved electric cut follows the sword swing in front of the player.
+        Vec3 side = direction.cross(new Vec3(0.0D, 1.0D, 0.0D));
+        if (side.lengthSqr() < 0.001D) side = new Vec3(1.0D, 0.0D, 0.0D);
+        side = side.normalize();
+        Vec3 arcCenter = player.position().add(direction.scale(1.15D)).add(0.0D, 1.05D, 0.0D);
+        for (int i = 0; i <= 12; i++) {
+            double across = (i / 12.0D - 0.5D) * 1.9D;
+            Vec3 point = arcCenter.add(side.scale(across));
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK,
+                    point.x, point.y, point.z, 3, 0.035D, 0.045D, 0.035D, 0.015D);
+            level.sendParticles(ParticleTypes.END_ROD,
+                    point.x, point.y, point.z, 1, 0.025D, 0.035D, 0.025D, 0.0D);
         }
+
+        // A luminous trail extends from the blade toward the target.
+        for (int i = 1; i <= 9; i++) {
+            Vec3 point = player.position().add(direction.scale(i * 0.38D))
+                    .add(0.0D, 0.95D, 0.0D);
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK,
+                    point.x, point.y, point.z, 2, 0.045D, 0.07D, 0.045D, 0.01D);
+        }
+
+        // Ground ring: a full circle of electric energy around the caster.
+        double ringY = player.getY() + 0.08D;
+        double radius = 1.55D;
+        for (int i = 0; i < 32; i++) {
+            double angle = (Math.PI * 2.0D * i) / 32.0D;
+            double x = player.getX() + Math.cos(angle) * radius;
+            double z = player.getZ() + Math.sin(angle) * radius;
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK,
+                    x, ringY, z, 2, 0.035D, 0.025D, 0.035D, 0.01D);
+            if (i % 2 == 0) {
+                level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
+                        x, ringY, z, 1, 0.02D, 0.015D, 0.02D, 0.0D);
+            }
+        }
+
         level.sendParticles(ParticleTypes.SWEEP_ATTACK,
-                player.getX() + direction.x * 1.2D,
-                player.getY() + 1.0D,
-                player.getZ() + direction.z * 1.2D,
-                1, 0.0D, 0.0D, 0.0D, 0.0D);
+                arcCenter.x, arcCenter.y, arcCenter.z,
+                2, 0.25D, 0.18D, 0.25D, 0.0D);
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 1.0F, 0.75F);
 
@@ -119,11 +174,18 @@ public final class MightyStrike {
         float damage = Math.max(1.0F, attackDamage * DAMAGE_MULTIPLIER);
         if (target.hurt(DamageSource.playerAttack(player), damage)) {
             target.knockback(0.55D, -direction.x, -direction.z);
-            level.sendParticles(ParticleTypes.CRIT, target.getX(), target.getY() + target.getBbHeight() * 0.55D,
-                    target.getZ(), 12, 0.35D, 0.35D, 0.35D, 0.15D);
+            double hitY = target.getY() + target.getBbHeight() * 0.55D;
+            level.sendParticles(ParticleTypes.CRIT, target.getX(), hitY,
+                    target.getZ(), 16, 0.38D, 0.38D, 0.38D, 0.18D);
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, target.getX(), hitY,
+                    target.getZ(), 22, 0.42D, 0.42D, 0.42D, 0.12D);
+            level.sendParticles(ParticleTypes.END_ROD, target.getX(), hitY,
+                    target.getZ(), 10, 0.28D, 0.32D, 0.28D, 0.04D);
             level.sendParticles(ParticleTypes.SWEEP_ATTACK, target.getX(),
                     target.getY() + target.getBbHeight() * 0.5D, target.getZ(),
-                    2, 0.25D, 0.2D, 0.25D, 0.0D);
+                    3, 0.25D, 0.2D, 0.25D, 0.0D);
+            level.playSound(null, target.getX(), target.getY(), target.getZ(),
+                    SoundEvents.TRIDENT_THUNDER, SoundSource.PLAYERS, 0.45F, 1.65F);
         }
     }
 
