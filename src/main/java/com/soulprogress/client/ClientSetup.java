@@ -36,19 +36,20 @@ public class ClientSetup {
             ClientRegistry.registerKeyBinding(ABILITY_SLOT_1);
             ClientRegistry.registerKeyBinding(ABILITY_SLOT_2);
             ClientRegistry.registerKeyBinding(ABILITY_SLOT_3);
-            // Move the vanilla hide-HUD action away from F1 after all mod bindings exist.
-            // F12 is deliberately used instead of UNKNOWN to avoid a stale F1 mapping
-            // surviving in the active KeyMapping lookup table on some 1.18.2 setups.
-            disableVanillaHotkeys();
+            disableVanillaHideGui();
         });
     }
 
-    private static void disableVanillaHotkeys() {
+    /**
+     * F1 belongs to SoulProgress (Mighty Strike), not to Minecraft's vanilla
+     * hide-GUI action. Unbind the vanilla mapping entirely so it cannot toggle
+     * the HUD even if the user's options.txt still contains the default F1 key.
+     */
+    private static void disableVanillaHideGui() {
         Minecraft mc = Minecraft.getInstance();
         for (KeyMapping mapping : mc.options.keyMappings) {
-            String name = mapping.getName();
-            if ("key.hideGui".equals(name)) {
-                mapping.setKey(InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_F12));
+            if ("key.hideGui".equals(mapping.getName())) {
+                mapping.setKey(InputConstants.UNKNOWN);
             }
         }
         KeyMapping.resetMapping();
