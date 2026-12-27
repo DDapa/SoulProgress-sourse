@@ -11,8 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
-import net.minecraftforge.client.event.RenderGuiOverlayEvent;
-import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
+import net.minecraftforge.client.gui.ForgeIngameGui;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -54,13 +53,12 @@ public final class SoulProgressHud {
     private SoulProgressHud() {}
 
     @SubscribeEvent
-    public static void onHideVanillaHudBars(RenderGuiOverlayEvent.Pre event) {
-        // In Forge 1.18.2, individual vanilla HUD bars are registered GUI overlays,
-        // not RenderGameOverlayEvent.ElementType entries.
-        if (event.getOverlay() == VanillaGuiOverlay.PLAYER_HEALTH.type()
-                || event.getOverlay() == VanillaGuiOverlay.ARMOR_LEVEL.type()
-                || event.getOverlay() == VanillaGuiOverlay.FOOD_LEVEL.type()
-                || event.getOverlay() == VanillaGuiOverlay.EXPERIENCE_BAR.type()) {
+    public static void onHideVanillaHudBars(RenderGameOverlayEvent.PreLayer event) {
+        // Forge 1.18.2 exposes each vanilla HUD bar as an IIngameOverlay.
+        if (event.getOverlay() == ForgeIngameGui.PLAYER_HEALTH_ELEMENT
+                || event.getOverlay() == ForgeIngameGui.ARMOR_LEVEL_ELEMENT
+                || event.getOverlay() == ForgeIngameGui.FOOD_LEVEL_ELEMENT
+                || event.getOverlay() == ForgeIngameGui.EXPERIENCE_BAR_ELEMENT) {
             event.setCanceled(true);
         }
     }
