@@ -20,13 +20,88 @@ public final class PlayerProgress {
             data.putInt("agility", 0);
             data.putInt("endurance", 0);
             data.putInt("intelligence", 0);
+            data.putDouble("mana", SoulConfig.BASE_MANA.get());
             persistent.put(ROOT, data);
         }
         CompoundTag data = persistent.getCompound(ROOT);
         if (!data.contains("agility")) {
             data.putInt("agility", data.getInt("speed"));
         }
+        if (!data.contains("mana")) {
+            data.putDouble("mana", getMaxMana(data));
+        }
+        clampMana(data);
         return data;
+    }
+
+    private static float getMaxMana(CompoundTag data) {
+        long maximum = (long) SoulConfig.BASE_MANA.get()
+                + (long) data.getInt("intelligence") * SoulConfig.MANA_PER_INTELLIGENCE.get();
+        return (float) Math.max(1L, Math.min(Integer.MAX_VALUE, maximum));
+    }
+
+    private static void clampMana(CompoundTag data) {
+        double current = data.getDouble("mana");
+        double maximum = getMaxMana(data);
+        if (!Double.isFinite(current)) current = maximum;
+        data.putDouble("mana", Math.max(0.0D, Math.min(maximum, current)));
+    }
+
+    /** Returns the player's current mana. Safe to call from other mods. */
+    public static float getMana(Player player) {
+        return (float) get(player).getDouble("mana");
+    }
+
+    /** Returns 100 base mana plus the configured bonus for each Intelligence point. */
+    public static float getMaxMana(Player player) {
+        return getMaxMana(get(player));
+    }
+
+    /** Checks whether the player currently has at least the requested amount of mana. */
+    public static boolean hasMana(Player player, float amount) {
+        return amount >= 0.0F && getMana(player) >= amount;
+    }
+
+    /**
+     * Spends mana on the logical server. Returns false if the amount is invalid
+     * or the player does not have enough mana.
+     */
+    public static boolean consumeMana(Player player, float amount) {
+        if (player.level.isClientSide || !Float.isFinite(amount) || amount < 0.0F) return false;
+        CompoundTag data = get(player);
+        double current = data.getDouble("mana");
+        if (current + 0.0001D < amount) return false;
+        data.putDouble("mana", Math.max(0.0D, current - amount));
+        sync(player);
+        return true;
+    }
+
+    /** Restores mana on the logical server and returns the amount actually restored. */
+    public static float restoreMana(Player player, float amount) {
+        if (player.level.isClientSide || !Float.isFinite(amount) || amount <= 0.0F) return 0.0F;
+        CompoundTag data = get(player);
+        double before = data.getDouble("mana");
+        double after = Math.min(getMaxMana(data), before + amount);
+        data.putDouble("mana", after);
+        float restored = (float) (after - before);
+        if (restored > 0.0F) sync(player);
+        return restored;
+    }
+
+    /** Server-side mana regeneration. Called once per player tick. */
+    public static void tickMana(Player player) {
+        if (player.level.isClientSide) return;
+        CompoundTag data = get(player);
+        if (player.tickCount % 20 != 0) return;
+        float regeneration = SoulConfig.MANA_REGEN_PER_SECOND.get().floatValue();
+        if (regeneration > 0.0F) {
+            double before = data.getDouble("mana");
+            double after = Math.min(getMaxMana(data), before + regeneration);
+            if (after > before) {
+                data.putDouble("mana", after);
+                sync(player);
+            }
+        }
     }
 
     public static void copy(Player from, Player to) {
@@ -82,6 +157,7 @@ public final class PlayerProgress {
         }
 
         data.putInt("level", targetLevel);
+        clampMana(data);
         sync(player);
         return true;
     }
@@ -94,6 +170,7 @@ public final class PlayerProgress {
         if (cap > 0 && current >= cap) return false;
         data.putInt(attribute, current + 1);
         data.putInt("points", data.getInt("points") - 1);
+        clampMana(data);
         sync(player);
         return true;
     }
@@ -103,7 +180,7 @@ public final class PlayerProgress {
         int level = data.getInt("level");
         return new SyncProgressPacket(level, data.getInt("xp"), requiredXp(level), data.getInt("points"),
                 data.getInt("strength"), data.getInt("agility"), data.getInt("endurance"),
-                data.getInt("intelligence"));
+                data.getInt("intelligence"), (float) data.getDouble("mana"), getMaxMana(data));
     }
 
     public static void sync(Player player) {
