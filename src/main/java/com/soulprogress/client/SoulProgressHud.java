@@ -10,8 +10,6 @@ import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.client.gui.ForgeIngameGui;
@@ -191,9 +189,8 @@ public final class SoulProgressHud {
             GuiComponent.fill(pose, x + 2, -18, x + SLOT_SIZE - 2, -2, 0xFF292333);
             GuiComponent.fill(pose, x + 3, -17, x + SLOT_SIZE - 3, -3, 0xCC101018);
             if (i == 0) {
-                // First ability slot is assigned to Mighty Strike (F1).
-                mc.getItemRenderer().renderAndDecorateItem(new ItemStack(Items.IRON_SWORD),
-                        x + 5, -18);
+                // Custom pixel-art icon: a bright sword cutting through an energy arc.
+                drawMightyStrikeIcon(pose, x + 4, -18);
                 float cooldown = ClientProgressCache.abilityCooldownTicks;
                 float casting = ClientProgressCache.abilityCastTicks;
                 if (cooldown > 0.0F) {
@@ -227,6 +224,21 @@ public final class SoulProgressHud {
             drawCentered(mc, pose, "LEVEL UP!", 0, -170, 0xFFFFE16B);
         }
         pose.popPose();
+    }
+
+    private static void drawMightyStrikeIcon(PoseStack pose, int x, int y) {
+        // Blue-white blade, gold hilt and a violet energy trail make this a distinct skill icon.
+        GuiComponent.fill(pose, x + 14, y + 1, x + 18, y + 4, 0xFFB8F4FF);
+        GuiComponent.fill(pose, x + 12, y + 3, x + 16, y + 7, 0xFF70DFFF);
+        GuiComponent.fill(pose, x + 9, y + 6, x + 13, y + 10, 0xFFE6FAFF);
+        GuiComponent.fill(pose, x + 6, y + 9, x + 10, y + 13, 0xFF72CFFF);
+        GuiComponent.fill(pose, x + 4, y + 10, x + 14, y + 12, 0xFFFFD36B);
+        GuiComponent.fill(pose, x + 5, y + 12, x + 8, y + 16, 0xFFB87937);
+        GuiComponent.fill(pose, x + 3, y + 14, x + 7, y + 17, 0xFFFFD36B);
+        GuiComponent.fill(pose, x + 1, y + 4, x + 3, y + 11, 0xFF8A4DFF);
+        GuiComponent.fill(pose, x + 3, y + 3, x + 5, y + 6, 0xFFCB8CFF);
+        GuiComponent.fill(pose, x + 1, y + 12, x + 3, y + 15, 0xFF5C9BFF);
+        GuiComponent.fill(pose, x + 11, y + 4, x + 13, y + 6, 0xFFFFFFFF);
     }
 
     private static void drawSideFrame(PoseStack pose, ResourceLocation texture, int x, int y) {
