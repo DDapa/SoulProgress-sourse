@@ -175,14 +175,15 @@ public final class PlayerProgress {
         return cost;
     }
 
-    public static int getNextSkillDamagePercent(int currentLevel) {
-        if (currentLevel < 1) return 200;
-        return (int) Math.round(200.0D * Math.pow(1.10D, currentLevel));
+    public static double getNextSkillDamagePercent(int currentLevel) {
+        if (currentLevel < 1) return 200.0D;
+        return 200.0D * Math.pow(1.10D, currentLevel);
     }
 
-    public static int getSkillDamagePercent(int level) {
-        if (level <= 1) return 200;
-        return (int) Math.round(200.0D * Math.pow(1.10D, level - 1));
+    /** Exact cumulative damage percentage; no rounding is applied to combat damage. */
+    public static double getSkillDamagePercent(int level) {
+        if (level <= 1) return 200.0D;
+        return 200.0D * Math.pow(1.10D, level - 1);
     }
 
     public static double getMightyStrikeDamageMultiplier(Player player) {
